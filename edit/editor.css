@@ -585,161 +585,78 @@ button {
   line-height:1.5;
   color:#827681
 }
-/* Simplified website editing: page chooser stays above the preview; element tools appear only after selection. */ body.website-mode .top-actions {
-  display:none!important
+/* Focused workspace rules: each mode shows only the controls that apply. */
+body.website-mode .top-actions{display:none!important}
+body.website-mode .app{grid-template-columns:minmax(0,1fr)!important;min-height:0}
+body.website-mode .sidebar,
+body.website-mode .rightbar,
+body.website-mode #canvas-wrap,
+body.website-mode #canvas-actions{display:none!important}
+body.website-mode .workspace{grid-column:1/-1;width:100%;max-width:none;padding:12px 18px!important}
+body.website-mode .workhead{align-items:center;gap:12px}
+body.website-mode #website-preview-controls{
+ display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;
+ margin:0 0 10px;padding:10px 12px;background:#fff;border:1px solid var(--line);
+ border-radius:12px;position:sticky;top:0;z-index:30
 }
-body.website-mode .app {
-  grid-template-columns:minmax(0,1fr)!important
+body.website-mode #website-preview-controls label{font-size:12px}
+body.website-mode #website-workflow-guide{flex-basis:auto!important;padding:0!important;margin-left:auto;font-size:11px}
+body.website-mode #website-workflow-status{flex-basis:100%;min-height:16px}
+body.website-mode #website-preview-wrap{
+ display:block;width:100%;height:calc(100vh - 205px);min-height:420px;
+ padding:0;overflow:auto;background:#e9e3e8;border:1px solid var(--line);border-radius:12px
 }
-body.website-mode .sidebar {
-  display:none!important
+body.website-mode #website-preview-frame{
+ display:block;width:100%;height:100%!important;min-height:420px!important;
+ margin:0 auto;border:0;border-radius:11px;background:#fff
 }
-body.website-mode .workspace {
-  grid-column:1/-1;
-  padding:14px 20px!important;
-  width:100%;
-  max-width:none
+body.website-mode.element-selected .app{
+ grid-template-columns:minmax(0,1fr) minmax(290px,360px)!important;align-items:start
 }
-body.website-mode #website-preview-controls {
-  display:flex!important;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap
+body.website-mode.element-selected .sidebar{
+ display:block!important;grid-column:2;grid-row:1;position:sticky;top:12px;
+ width:auto;height:auto;padding:12px;border:1px solid var(--line);border-radius:12px;
+ background:#fff;overflow:auto;max-height:calc(100vh - 24px)
 }
-body.website-mode #website-preview-wrap {
-  width:100%;
-  min-height:calc(100vh - 190px);
-  height:calc(100vh - 170px);
-  padding:0;
-  overflow:auto;
-  display:block
+body.website-mode.element-selected .sidebar>:not(#side-panel){display:none!important}
+body.website-mode.element-selected #side-panel{
+ display:block!important;width:100%;max-height:calc(100vh - 48px);overflow:auto;
+ background:transparent;padding:2px;border:0;border-radius:0;box-shadow:none
 }
-body.website-mode #website-preview-frame {
-  width:100%;
-  max-width:none;
-  height:100%!important;
-  min-height:calc(100vh - 190px)!important;
-  display:block;
-  margin:0 auto;
-  background:#fff
+body.website-mode.element-selected .workspace{grid-column:1;grid-row:1;min-width:0}
+body.website-mode.element-selected #website-preview-wrap{height:calc(100vh - 205px);overflow:auto}
+body.canvas-preview-mode .app{grid-template-columns:minmax(0,1fr)!important}
+body.canvas-preview-mode .sidebar,
+body.canvas-preview-mode .rightbar,
+body.canvas-preview-mode #canvas-actions{display:none!important}
+body.canvas-preview-mode .workspace{grid-column:1/-1!important}
+body.canvas-preview-mode #canvas-wrap{min-height:calc(100vh - 130px);background:#e9e3e8}
+@media(max-width:850px){
+ body.website-mode .workspace{padding:10px!important}
+ body.website-mode #website-preview-controls{position:static}
+ body.website-mode #website-workflow-guide{display:none}
+ body.website-mode.element-selected .app{grid-template-columns:minmax(0,1fr)!important}
+ body.website-mode.element-selected .workspace{grid-column:1;grid-row:1}
+ body.website-mode.element-selected .sidebar{
+  grid-column:1;grid-row:2;position:static;width:auto;height:auto;
+  max-height:none;border-radius:12px;padding:10px
+ }
+ body.website-mode.element-selected #side-panel{max-height:none}
+ body.website-mode #website-preview-wrap{height:calc(100vh - 235px);min-height:380px}
+ body.website-mode #website-preview-frame{min-height:380px!important}
 }
-body.website-mode #devicebar {
-  display:flex!important
-}
-body.website-mode #side-panel {
-  display:none!important
-}
-body.website-mode.element-selected #side-panel {
-  display:block!important;
-  position:fixed;
-  z-index:1000;
-  left:18px;
-  top:82px;
-  width:min(340px,calc(100vw - 36px));
-  max-height:calc(100vh - 100px);
-  overflow:auto;
-  background:#fff;
-  padding:16px;
-  border:1px solid #d8cbd6;
-  border-radius:12px;
-  box-shadow:0 16px 55px #21101f40
-}
-body.website-mode.element-selected .sidebar {
-  display:block!important;
-  position:static;
-  width:0;
-  height:0;
-  padding:0;
-  border:0
-}
-body.website-mode.element-selected #website-selection-summary {
-  margin-top:8px
-}
-body.website-mode #website-preview-controls label {
-  font-size:12px
-}
-@media(max-width:700px) {
-  body.website-mode .workspace {
-    padding:8px!important
-  }
-body.website-mode #website-preview-wrap {
-    height:calc(100vh - 210px);
-    min-height:400px
-  }
-body.website-mode #website-preview-frame {
-    min-height:400px!important
-  }
-body.website-mode.element-selected #side-panel {
-    left:8px;
-    top:74px;
-    width:min(320px,calc(100vw - 16px));
-    max-height:calc(100vh - 84px)
-  }
-}
-/* Element controls live beside the preview, never on top of the website. */ body.website-mode.element-selected .app {
-  grid-template-columns:minmax(0,1fr) 340px!important;
-  align-items:start
-}
-body.website-mode.element-selected .sidebar {
-  display:block!important;
-  grid-column:2;
-  grid-row:1;
-  position:static!important;
-  width:auto!important;
-  height:auto!important;
-  padding:14px!important;
-  border-left:1px solid var(--line);
-  border-right:0;
-  overflow:visible
-}
-body.website-mode.element-selected #side-panel {
-  display:block!important;
-  position:static!important;
-  z-index:auto!important;
-  left:auto!important;
-  top:auto!important;
-  width:100%!important;
-  max-height:calc(100vh - 100px);
-  overflow:auto;
-  background:#fff;
-  padding:14px;
-  border:1px solid #d8cbd6;
-  border-radius:12px;
-  box-shadow:0 5px 20px #21101f12
-}
-body.website-mode.element-selected .workspace {
-  grid-column:1;
-  grid-row:1;
-  min-width:0
-}
-body.website-mode.element-selected #website-preview-wrap {
-  width:100%;
-  overflow:auto
-}
-@media(max-width:850px) {
-  body.website-mode.element-selected .app {
-    grid-template-columns:minmax(0,1fr)!important
-  }
-body.website-mode.element-selected .workspace {
-    grid-column:1;
-    grid-row:1
-  }
-body.website-mode.element-selected .sidebar {
-    grid-column:1;
-    grid-row:2;
-    border-left:0;
-    border-top:1px solid var(--line);
-    padding:10px!important
-  }
-body.website-mode.element-selected #side-panel {
-    max-height:none
-  }
-}
-/* Hide the brand chooser above the element controls; keep it in the DOM for editor logic. */ body.website-mode .sidebar > .side-title:first-child, body.website-mode .sidebar > .brand-choice {
-  display:none!important
+@media(max-width:700px){
+ body.website-mode .workhead{display:grid;grid-template-columns:1fr;gap:10px}
+ body.website-mode #website-preview-controls{gap:7px;padding:8px}
+ body.website-mode #website-preview-controls label{width:100%;display:flex;align-items:center;justify-content:space-between}
+ body.website-mode #website-preview-controls select{min-width:0;max-width:66%}
+ body.website-mode #website-preview-controls .btn{min-height:40px}
+ body.website-mode #website-preview-wrap{height:calc(100vh - 295px);min-height:320px}
+ body.website-mode #website-preview-frame{min-height:320px!important}
+ body.canvas-preview-mode .canvas-wrap{min-height:calc(100vh - 150px)}
 }
 /* Clear, grouped canvas action buttons */ .canvas-toolbar {
-  display:grid!important;
+  display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px;
   margin-top:14px;
