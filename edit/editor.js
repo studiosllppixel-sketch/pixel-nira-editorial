@@ -836,25 +836,37 @@ function refreshCanvasInsertTargets(){
  });
  if([...select.options].some(o=>o.value===keep))select.value=keep;
 }
-function placeCanvasSectionInPreview(section,pageKey){
- const doc=$('website-preview-frame').contentDocument;if(!doc||!section)return;
+function placeCanvasSectionInPreview(section,pageKey,afterNode=null){
+ const doc=$('website-preview-frame').contentDocument;if(!doc||!section)return null;
  const key=section.id||section.canvasId||section.title||'canvas';
  const existing=[...doc.querySelectorAll('[data-editor-canvas-section]')].find(el=>el.dataset.canvasKey===key);
  if(existing)existing.remove();
  const node=doc.createElement('div');node.dataset.editorCanvasSection='1';node.dataset.canvasKey=key;node.dataset.canvasTitle=section.title||'Canvas';node.innerHTML=section.html;namespaceCanvasSectionIds(node,pageKey);
  const placement=section.position||'after-hero',anchorKey=section.insertAfter||'hero';
- if(placement==='end'){(doc.querySelector('main')||doc.body).appendChild(node);}
- else if(placement==='before-hero'){
+ const insertAfter=(anchor)=>{
+  if(afterNode?.parentNode===anchor.parentNode)anchor.parentNode.insertBefore(node,afterNode.nextSibling);
+  else anchor.parentNode.insertBefore(node,anchor.nextSibling);
+ };
+ if(placement==='end'){
+  const parent=doc.querySelector('main')||doc.body;
+  if(afterNode?.parentNode===parent)parent.insertBefore(node,afterNode.nextSibling);else parent.appendChild(node);
+ }else if(placement==='before-hero'){
   const hero=doc.querySelector('.hero, .hero-section, main section:first-of-type');
-  if(hero&&hero.parentNode)hero.parentNode.insertBefore(node,hero);else (doc.querySelector('main')||doc.body).appendChild(node);
+  if(hero?.parentNode){if(afterNode?.parentNode===hero.parentNode)hero.parentNode.insertBefore(node,afterNode.nextSibling);else hero.parentNode.insertBefore(node,hero);}
+  else (doc.querySelector('main')||doc.body).appendChild(node);
  }else if(anchorKey!=='hero'){
   const anchor=[...doc.querySelectorAll('[data-editor-canvas-section], [data-published-canvas-section], .published-canvas-section')].find(el=>el.dataset.canvasKey===anchorKey);
-  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(node,anchor.nextSibling);else (doc.querySelector('main')||doc.body).appendChild(node);
+  if(afterNode?.parentNode)afterNode.parentNode.insertBefore(node,afterNode.nextSibling);
+  else if(anchor?.parentNode)insertAfter(anchor);
+  else (doc.querySelector('main')||doc.body).appendChild(node);
  }else{
   const hero=doc.querySelector('.hero, .hero-section, main section:first-of-type');
-  if(hero&&hero.parentNode)hero.parentNode.insertBefore(node,hero.nextSibling);else (doc.querySelector('main')||doc.body).appendChild(node);
+  if(afterNode?.parentNode)afterNode.parentNode.insertBefore(node,afterNode.nextSibling);
+  else if(hero?.parentNode)hero.parentNode.insertBefore(node,hero.nextSibling);
+  else (doc.querySelector('main')||doc.body).appendChild(node);
  }
  refreshCanvasInsertTargets();
+ return node;
 }
 function placeAllCanvasSectionsInPreview(content,pageKey){
  const doc=$('website-preview-frame').contentDocument;if(!doc)return;
@@ -877,12 +889,15 @@ function placeAllCanvasSectionsInPreview(content,pageKey){
   const background=[...root.querySelectorAll('[style*="background-image"]')].some(el=>{const value=el.style.backgroundImage||'';return value&&value!=='none'&&value.includes('url(');});
   return !!(text||media||background);
  };
- const seen=new Set();
+ const seen=new Set(),tails=new Map();
  sections.filter(hasCanvasContent).forEach((section,i)=>{
   const html=section.html.trim();
   if(seen.has(html))return;
   seen.add(html);
-  placeCanvasSectionInPreview({...section,id:section.id||section.canvasId||section.title||('canvas-'+(i+1))},pageKey);
+  const placement=section.position||'after-hero';
+  const group=placement==='end'?'end':placement==='before-hero'?'before-hero':'after:'+(section.insertAfter||'hero');
+  const node=placeCanvasSectionInPreview({...section,id:section.id||section.canvasId||section.title||('canvas-'+(i+1))},pageKey,tails.get(group)||null);
+  if(node)tails.set(group,node);
  });
  refreshCanvasInsertTargets();
 }
