@@ -1064,8 +1064,11 @@ $('canvas-section-remove').addEventListener('click',async()=>{
   const content=page.draft_content||page.draftContent||page.published_content||page.publishedContent||{};
   let sections=Array.isArray(content.canvasSections)?content.canvasSections.slice():(content.canvasSection?[content.canvasSection]:[]);
   if(!sections.length)throw new Error('This page has no canvas sections to remove.');
-  let index=sections.findIndex((item,i)=>(item.id||item.canvasId||item.title||('canvas-'+(i+1)))===chosen);
-  if(index<0)index=sections.length-1;
+  const currentCanvas=canvasPages[activePage];
+  let index=currentCanvas?.id?sections.findIndex(item=>item&&String(item.canvasId||'')===String(currentCanvas.id)):-1;
+  if(index<0&&chosen&&chosen!=='hero')index=sections.findIndex((item,i)=>(item.id||item.canvasId||item.title||('canvas-'+(i+1)))===chosen);
+  if(index<0&&sections.length===1)index=0;
+  if(index<0)throw new Error('Choose the canvas section to remove using Place after, or open its canvas in Canvas Studio first.');
   sections.splice(index,1);content.canvasSections=sections;
   if(sections.length)content.canvasSection=sections[sections.length-1];else delete content.canvasSection;
   const saved=await fetch('/api/admin/pages',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({pageKey:key,title:page.title||label,content,action:'draft'})});
