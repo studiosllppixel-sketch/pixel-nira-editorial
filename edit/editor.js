@@ -218,6 +218,7 @@ function useSelectedMediaAssets(){
 }
 async function deleteSelectedMediaAssets(){const assets=mediaAssetsCache.filter(asset=>selectedMediaAssetKeys.has(asset.object_key));if(!assets.length)return;if(!confirm('Permanently delete '+assets.length+' selected image'+(assets.length===1?'':'s')+'? Images used by saved or published pages are protected.'))return;let deleted=0;for(const asset of assets){try{const response=await fetch('/api/media/manage',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',pathname:asset.object_key})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Delete failed');mediaAssetsCache=mediaAssetsCache.filter(item=>item.object_key!==asset.object_key);selectedMediaAssetKeys.delete(asset.object_key);deleted++;}catch(error){toast((asset.original_filename||'Image')+': '+error.message);}}filterMediaAssets();toast(deleted+' image'+(deleted===1?'':'s')+' deleted.');}
 async function optimizeSelectedMediaAssets(){
+ const previousUploadBrand=mediaUploadBrand;
  const assets=mediaAssetsCache.filter(asset=>selectedMediaAssetKeys.has(asset.object_key));
  if(!assets.length){toast('Select one or more unused images first.');return;}
  if(!confirm('Optimize '+assets.length+' selected image'+(assets.length===1?'':'s')+'? Only unused images can be replaced. Images used by a saved or published page will be skipped.'))return;
@@ -236,6 +237,7 @@ async function optimizeSelectedMediaAssets(){
     const sourceFile=new File([sourceBlob],asset.original_filename||'image',{type:asset.content_type||sourceBlob.type,lastModified:Date.now()});
     const optimized=await optimizeImageForWeb(sourceFile);
     if(!optimized.optimized||optimized.file.size>=sourceFile.size){skipped++;continue;}
+    mediaUploadBrand=asset.brand||null;
     const uploaded=await uploadMediaFile(optimized.file,true);
     replacementPath=new URL(uploaded.url,location.origin).searchParams.get('pathname')||'';
     if(!replacementPath)throw new Error('The optimized copy was uploaded, but its media path was missing.');
@@ -258,7 +260,7 @@ async function optimizeSelectedMediaAssets(){
   await renderMediaAssets();
   const saved=reclaimedBytes>1024*1024?(reclaimedBytes/1024/1024).toFixed(1)+' MB':Math.round(reclaimedBytes/1024)+' KB';
   toast('Optimized '+optimizedCount+' unused image'+(optimizedCount===1?'':'s')+'; reclaimed about '+saved+'.'+(skipped?' '+skipped+' skipped (in use or already optimized).':'')+(errors.length?' '+errors[0]:''));
- }finally{if(button){button.textContent=originalLabel;button.disabled=!selectedMediaAssetKeys.size;}}
+ }finally{mediaUploadBrand=previousUploadBrand;if(button){button.textContent=originalLabel;button.disabled=!selectedMediaAssetKeys.size;}}
 }
 function openMediaViewer(asset,url){
  activeMediaAsset=asset;$('media-viewer-name').textContent=(asset.original_filename||asset.object_key)+' · '+(asset.brand||'')+' · '+Math.round((asset.size_bytes||0)/1024)+' KB';
