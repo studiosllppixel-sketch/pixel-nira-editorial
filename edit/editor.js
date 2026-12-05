@@ -755,7 +755,7 @@ function showCanvasEditor(){
  workView='canvas';
  document.querySelectorAll('[data-workview]').forEach(b=>b.classList.toggle('active',b.dataset.workview===workView));
  $('canvas-wrap').style.display='flex';$('canvas-actions').style.display='flex';$('website-preview-wrap').style.display='none';$('website-preview-controls').style.display='none';$('devicebar').style.display='flex';
- document.querySelector('.status').textContent='CANVAS DESIGN · SAVE A DRAFT TO KEEP CHANGES';$('page-title').textContent=canvasPages[activePage]?.title||'Canvas editor';$('workspace-help').textContent='Design the canvas here. Open Advanced controls for layers, type, colour, and layout.';
+ document.querySelector('.status').textContent='CANVAS DESIGN · SAVE A DRAFT TO KEEP CHANGES';$('page-title').textContent=canvasPages[activePage]?.title||'Canvas editor';$('workspace-help').textContent='Design the canvas here. Use More editing tools for layers, type, colour, and layout.';
 }
 function loadWebsiteSection(){
  const frame=$('website-preview-frame'),page=$('preview-page').value,section=$('preview-section').value;
