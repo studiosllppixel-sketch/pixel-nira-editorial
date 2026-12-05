@@ -44,10 +44,10 @@ async function optimizeImageForWeb(file){
  }catch(error){console.warn('Image optimisation skipped',error);return {file,type:file.type,optimized:false};}
  finally{bitmap?.close?.();}
 }
-async function uploadMediaFile(originalFile){
+async function uploadMediaFile(originalFile,skipOptimization=false){
  if(!originalFile.type.startsWith('image/'))throw new Error(originalFile.name+': not a supported image file.');
  if(originalFile.size>30*1024*1024)throw new Error(originalFile.name+': original file exceeds the 30 MB limit.');
- const optimized=await optimizeImageForWeb(originalFile),file=optimized.file;
+ const optimized=skipOptimization?{file:originalFile,type:originalFile.type,optimized:true}:await optimizeImageForWeb(originalFile),file=optimized.file;
  const media={brand:mediaUploadBrand||(brand==='nira'?'nira-editorial':'pixel-studios'),contentType:optimized.type,size:file.size,filename:file.name};
  const signResponse=await fetch('/api/media/upload-token',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...media,action:'sign'})});
  const signed=await signResponse.json().catch(()=>({}));if(!signResponse.ok)throw new Error(signed.error||'Could not prepare secure upload');
@@ -205,7 +205,7 @@ function filterMediaAssets(){
   const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.style.cssText='width:100%;font-size:10px;padding:8px 3px;border-radius:0;border-left:0;border-right:0;border-bottom:0;color:#9b243f';remove.textContent='Delete image';remove.onclick=async()=>{if(!confirm('Permanently delete “'+(asset.original_filename||asset.object_key)+'” from storage? This cannot be undone. Images used by saved or published pages are protected.'))return;remove.disabled=true;remove.textContent='Deleting…';try{const response=await fetch('/api/media/manage',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',pathname:asset.object_key})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Could not delete image');mediaAssetsCache=mediaAssetsCache.filter(item=>item.object_key!==asset.object_key);if(activeMediaAsset?.object_key===asset.object_key){activeMediaAsset=null;$('media-image-viewer').style.display='none'}filterMediaAssets();toast('Image deleted from the library.');}catch(error){toast(error.message||'Could not delete image');}finally{remove.disabled=false;remove.textContent='Delete image'}};
   meta.style.cssText='min-width:0;padding:8px 8px 4px;display:flex;flex-direction:column;justify-content:center;gap:5px';use.style.cssText='width:100%;border-radius:6px;font-size:11px;padding:7px 6px';move.style.cssText='width:100%;font-size:10px;padding:6px;border-radius:6px';remove.style.cssText='width:100%;font-size:10px;padding:6px;border-radius:6px;color:#9b243f';card.append(img,meta,pick);const actions=document.createElement('div');actions.style.cssText='grid-column:2;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 8px 8px';actions.append(use,move,remove);remove.style.gridColumn='auto';card.appendChild(actions);img.style.gridColumn='1';img.style.gridRow='1 / span 2';list.appendChild(card);
  });
- const count=$('media-selected-count'),useSelected=$('media-use-selected'),deleteSelected=$('media-delete-selected');if(count)count.textContent=selectedMediaAssetKeys.size+' selected';if(useSelected)useSelected.disabled=!selectedMediaAssetKeys.size;if(deleteSelected)deleteSelected.disabled=!selectedMediaAssetKeys.size;
+ const count=$('media-selected-count'),useSelected=$('media-use-selected'),deleteSelected=$('media-delete-selected'),optimizeSelected=$('media-optimize-selected');if(count)count.textContent=selectedMediaAssetKeys.size+' selected';if(useSelected)useSelected.disabled=!selectedMediaAssetKeys.size;if(deleteSelected)deleteSelected.disabled=!selectedMediaAssetKeys.size;if(optimizeSelected)optimizeSelected.disabled=!selectedMediaAssetKeys.size;
 }
 
 function toggleMediaAssetSelection(asset){if(selectedMediaAssetKeys.has(asset.object_key))selectedMediaAssetKeys.delete(asset.object_key);else selectedMediaAssetKeys.add(asset.object_key);}
@@ -217,6 +217,49 @@ function useSelectedMediaAssets(){
  const title=assets.length===1?(assets[0].original_filename||'Image canvas').replace(/\\.[^.]+$/,''):assets.length+' selected images';const html=parts;canvasPages.push({html,bg,title});activePage=canvasPages.length-1;canvas.innerHTML=html;canvas.style.background=bg;$('page-title').textContent=title;rebindCanvas();renderCanvasList();selectedMediaAssetKeys.clear();filterMediaAssets();toast(assets.length+' image'+(assets.length===1?'':'s')+' added to a new canvas.');
 }
 async function deleteSelectedMediaAssets(){const assets=mediaAssetsCache.filter(asset=>selectedMediaAssetKeys.has(asset.object_key));if(!assets.length)return;if(!confirm('Permanently delete '+assets.length+' selected image'+(assets.length===1?'':'s')+'? Images used by saved or published pages are protected.'))return;let deleted=0;for(const asset of assets){try{const response=await fetch('/api/media/manage',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',pathname:asset.object_key})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Delete failed');mediaAssetsCache=mediaAssetsCache.filter(item=>item.object_key!==asset.object_key);selectedMediaAssetKeys.delete(asset.object_key);deleted++;}catch(error){toast((asset.original_filename||'Image')+': '+error.message);}}filterMediaAssets();toast(deleted+' image'+(deleted===1?'':'s')+' deleted.');}
+async function optimizeSelectedMediaAssets(){
+ const assets=mediaAssetsCache.filter(asset=>selectedMediaAssetKeys.has(asset.object_key));
+ if(!assets.length){toast('Select one or more unused images first.');return;}
+ if(!confirm('Optimize '+assets.length+' selected image'+(assets.length===1?'':'s')+'? Only unused images can be replaced. Images used by a saved or published page will be skipped.'))return;
+ const button=$('media-optimize-selected'),originalLabel=button?.textContent||'Optimize unused selected';
+ if(button){button.disabled=true;button.textContent='Optimizing…';}
+ let optimizedCount=0,reclaimedBytes=0,skipped=0,errors=[];
+ try{
+  for(const asset of assets){
+   let replacementPath='';
+   try{
+    if(!['image/jpeg','image/png','image/webp','image/avif'].includes(asset.content_type)){skipped++;continue;}
+    const sourceUrl='/api/media/file?pathname='+encodeURIComponent(asset.object_key);
+    const response=await fetch(sourceUrl,{credentials:'same-origin',cache:'no-store'});
+    if(!response.ok)throw new Error('Could not read the original image.');
+    const sourceBlob=await response.blob();
+    const sourceFile=new File([sourceBlob],asset.original_filename||'image',{type:asset.content_type||sourceBlob.type,lastModified:Date.now()});
+    const optimized=await optimizeImageForWeb(sourceFile);
+    if(!optimized.optimized||optimized.file.size>=sourceFile.size){skipped++;continue;}
+    const uploaded=await uploadMediaFile(optimized.file,true);
+    replacementPath=new URL(uploaded.url,location.origin).searchParams.get('pathname')||'';
+    if(!replacementPath)throw new Error('The optimized copy was uploaded, but its media path was missing.');
+    const removed=await fetch('/api/media/manage',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',pathname:asset.object_key})});
+    const removal=await removed.json().catch(()=>({}));
+    if(!removed.ok){
+     await fetch('/api/media/manage',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',pathname:replacementPath})});
+     replacementPath='';
+     if(removed.status===409){skipped++;continue;}
+     throw new Error(removal.error||'Could not replace the original image.');
+    }
+    optimizedCount++;
+    reclaimedBytes+=Math.max(0,Number(asset.size_bytes||sourceFile.size)-uploaded.storedSize);
+    selectedMediaAssetKeys.delete(asset.object_key);
+   }catch(error){
+    if(replacementPath)await fetch('/api/media/manage',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',pathname:replacementPath})}).catch(()=>{});
+    errors.push((asset.original_filename||'Image')+': '+(error.message||'optimization failed'));
+   }
+  }
+  await renderMediaAssets();
+  const saved=reclaimedBytes>1024*1024?(reclaimedBytes/1024/1024).toFixed(1)+' MB':Math.round(reclaimedBytes/1024)+' KB';
+  toast('Optimized '+optimizedCount+' unused image'+(optimizedCount===1?'':'s')+'; reclaimed about '+saved+'.'+(skipped?' '+skipped+' skipped (in use or already optimized).':'')+(errors.length?' '+errors[0]:''));
+ }finally{if(button){button.textContent=originalLabel;button.disabled=!selectedMediaAssetKeys.size;}}
+}
 function openMediaViewer(asset,url){
  activeMediaAsset=asset;$('media-viewer-name').textContent=(asset.original_filename||asset.object_key)+' · '+(asset.brand||'')+' · '+Math.round((asset.size_bytes||0)/1024)+' KB';
  $('media-viewer-image').src=url;$('media-image-viewer').style.display='flex';
@@ -267,12 +310,13 @@ function openPanel(name){
   [['headline','Headline text'],['subcopy','Body copy'],['photo','Main image'],['caption','Image caption'],['kicker','Section label']].forEach(([id,label])=>{const b=document.createElement('button');b.textContent='◉  '+label;b.onclick=()=>{selectEl(id);toast(label+' selected on canvas.')};box.appendChild(b)});
   const added=Object.keys(els).filter(k=>k.startsWith('added-'));added.forEach(id=>{const b=document.createElement('button');b.textContent='T  '+els[id].innerText.slice(0,22);b.onclick=()=>selectEl(id);box.appendChild(b)});
  }else if(name==='media'){
-  box.innerHTML='<div class="panel-head">Media library</div><p>Upload, browse, assign images to Pixel Studios, Nira Editorial or Shared, and delete unused files. Images used by saved or published pages are protected from deletion.</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><button id="side-upload" class="btn dark" type="button">＋ Upload image</button><button id="media-refresh" class="btn" type="button">↻ Refresh</button><button id="media-picker-expand" class="btn" type="button">⛶ Full-screen picker</button></div><div id="media-multi-actions" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px;background:#f8f1f6;border-radius:8px"><span id="media-selected-count" style="font-size:11px;flex:1">0 selected</span><button id="media-use-selected" class="btn dark" type="button" disabled>Use selected</button><button id="media-delete-selected" class="btn" type="button" disabled>Delete selected</button></div><label style="display:block;font-size:11px;margin:8px 0 4px">Show images for</label><select id="media-brand-filter" class="btn" style="width:100%"><option value="current">Selected brand</option><option value="nira-editorial">Nira Editorial</option><option value="pixel-studios">Pixel Studios</option><option value="shared">Shared</option><option value="all">All brands</option></select><input id="media-search" class="btn" type="search" placeholder="Search image names…" style="width:100%;margin-top:8px;text-align:left"><div id="media-library-count" style="font-size:11px;color:var(--muted);margin:10px 0">Loading images…</div><div id="media-library-items" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-height:calc(100vh - 330px);overflow-y:auto;overscroll-behavior:contain;padding-right:3px"><p>Loading your images…</p></div><div id="media-image-viewer" style="display:none;position:fixed;inset:0;z-index:9999;background:#171116eF;align-items:center;justify-content:center;padding:20px"><div style="background:white;border-radius:12px;padding:12px;max-width:min(92vw,850px);max-height:90vh;overflow:auto"><button id="media-viewer-close" class="btn" type="button" style="float:right">Close ✕</button><div id="media-viewer-name" style="font-size:13px;font-weight:700;padding:12px 0;overflow-wrap:anywhere"></div><img id="media-viewer-image" alt="Selected uploaded image" style="display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:auto"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button id="media-use-canvas" class="btn dark" type="button">Use on canvas</button><button id="media-use-new-canvas" class="btn" type="button">Use image in new canvas</button><button id="media-open-full" class="btn" type="button">Open full image</button></div></div></div>';
+  box.innerHTML='<div class="panel-head">Media library</div><p>Upload, browse, assign images to Pixel Studios, Nira Editorial or Shared, and delete unused files. Images used by saved or published pages are protected from deletion.</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><button id="side-upload" class="btn dark" type="button">＋ Upload image</button><button id="media-refresh" class="btn" type="button">↻ Refresh</button><button id="media-picker-expand" class="btn" type="button">⛶ Full-screen picker</button></div><div id="media-multi-actions" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px;background:#f8f1f6;border-radius:8px"><span id="media-selected-count" style="font-size:11px;flex:1">0 selected</span><button id="media-use-selected" class="btn dark" type="button" disabled>Use selected</button><button id="media-delete-selected" class="btn" type="button" disabled>Delete selected</button><button id="media-optimize-selected" class="btn" type="button" disabled>Optimize unused selected</button></div><label style="display:block;font-size:11px;margin:8px 0 4px">Show images for</label><select id="media-brand-filter" class="btn" style="width:100%"><option value="current">Selected brand</option><option value="nira-editorial">Nira Editorial</option><option value="pixel-studios">Pixel Studios</option><option value="shared">Shared</option><option value="all">All brands</option></select><input id="media-search" class="btn" type="search" placeholder="Search image names…" style="width:100%;margin-top:8px;text-align:left"><div id="media-library-count" style="font-size:11px;color:var(--muted);margin:10px 0">Loading images…</div><div id="media-library-items" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-height:calc(100vh - 330px);overflow-y:auto;overscroll-behavior:contain;padding-right:3px"><p>Loading your images…</p></div><div id="media-image-viewer" style="display:none;position:fixed;inset:0;z-index:9999;background:#171116eF;align-items:center;justify-content:center;padding:20px"><div style="background:white;border-radius:12px;padding:12px;max-width:min(92vw,850px);max-height:90vh;overflow:auto"><button id="media-viewer-close" class="btn" type="button" style="float:right">Close ✕</button><div id="media-viewer-name" style="font-size:13px;font-weight:700;padding:12px 0;overflow-wrap:anywhere"></div><img id="media-viewer-image" alt="Selected uploaded image" style="display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:auto"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button id="media-use-canvas" class="btn dark" type="button">Use on canvas</button><button id="media-use-new-canvas" class="btn" type="button">Use image in new canvas</button><button id="media-open-full" class="btn" type="button">Open full image</button></div></div></div>';
   $('side-upload').onclick=()=>{mediaUploadBrand=($('media-brand-filter').value==='current'?(brand==='nira'?'nira-editorial':'pixel-studios'):$('media-brand-filter').value);if(mediaUploadBrand==='all')mediaUploadBrand=brand==='nira'?'nira-editorial':'pixel-studios';$('image-upload').click();};
   $('media-refresh').onclick=()=>renderMediaAssets();
   $('media-picker-expand').onclick=()=>{mediaPickerExpanded=!mediaPickerExpanded;const list=$('media-library-items');list.classList.toggle('media-picker-expanded',mediaPickerExpanded);$('media-picker-expand').textContent=mediaPickerExpanded?'↙ Exit full-screen':'⛶ Full-screen picker';let close=$('media-picker-close-fullscreen');if(mediaPickerExpanded){if(!close){close=document.createElement('button');close.id='media-picker-close-fullscreen';close.type='button';close.className='btn dark';close.textContent='✕ Close full-screen';close.style.cssText='position:fixed;right:18px;top:14px;z-index:10000;box-shadow:0 4px 16px #17111633';close.onclick=()=>{$('media-picker-expand').click();};document.body.appendChild(close);}close.style.display='block';}else if(close){close.style.display='none';}};
   $('media-use-selected').onclick=()=>useSelectedMediaAssets();
   $('media-delete-selected').onclick=()=>deleteSelectedMediaAssets();
+  $('media-optimize-selected').onclick=()=>optimizeSelectedMediaAssets();
   $('media-brand-filter').onchange=()=>renderMediaAssets();
   $('media-search').oninput=()=>filterMediaAssets();
   $('media-viewer-close').onclick=()=>{$('media-image-viewer').style.display='none';};
