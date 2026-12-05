@@ -18,9 +18,20 @@ export default async function handler(req, res) {
     if (!rows.length) return res.status(404).json({ error: 'Media not found.' });
     const admin = await requireAdmin(req).catch(() => null);
     if (!admin && !rows[0].is_published) return res.status(401).json({ error: 'Sign in required.' });
-    res.setHeader('Cache-Control', rows[0].is_published ? 'public, max-age=300' : 'private, no-store');
-    const result = await get(pathname, { access: 'private' });
-    if (!result || result.statusCode !== 200) return res.status(404).json({ error: 'Media not found.' });
+    // Keep a private browser copy, but revalidate every time so unpublished media
+    // still passes the authorization check before it can be displayed.
+    res.setHeader('Cache-Control', 'private, no-cache');
+    const result = await get(pathname, {
+      access: 'private',
+      ifNoneMatch: req.headers['if-none-match'] || undefined
+    });
+    if (!result) return res.status(404).json({ error: 'Media not found.' });
+    if (result.statusCode === 304) {
+      if (result.blob?.etag) res.setHeader('ETag', result.blob.etag);
+      return res.status(304).end();
+    }
+    if (result.statusCode !== 200) return res.status(404).json({ error: 'Media not found.' });
+    if (result.blob?.etag) res.setHeader('ETag', result.blob.etag);
     res.setHeader('Content-Type', result.blob.contentType || 'application/octet-stream');
     res.setHeader('Content-Disposition', 'inline');
     const bytes = Buffer.from(await new Response(result.stream).arrayBuffer());
