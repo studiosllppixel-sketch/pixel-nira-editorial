@@ -517,56 +517,6 @@ button {
     max-width:420px
   }
 }
-body.website-mode #save,body.website-mode #preview {
-  display:none!important
-}
-body.website-mode .rightbar {
-  display:none!important
-}
-body.website-mode .app {
-  grid-template-columns:250px minmax(0,1fr)
-}
-body.website-mode .sidebar {
-  display:block!important
-}
-body.website-mode .workspace {
-  min-width:0
-}
-body.website-mode #website-preview-wrap {
-  min-height:480px
-}
-body.website-mode #website-preview-frame {
-  height:68vh!important;
-  min-height:480px!important
-}
-body.website-mode #website-edit-selector {
-  font-family:monospace;
-  font-size:10px
-}
-body.website-mode #website-apply {
-  display:none!important
-}
-@media(max-width:1000px) {
-  body.website-mode .app {
-    grid-template-columns:220px minmax(0,1fr)
-  }
-}
-@media(max-width:650px) {
-  body.website-mode .app {
-    display:flex;
-    flex-direction:column
-  }
-body.website-mode .sidebar {
-    display:block!important
-  }
-body.website-mode .workspace {
-    padding:12px
-  }
-body.website-mode #website-preview-frame {
-    height:55vh!important;
-    min-height:380px!important
-  }
-}
 .website-control {
   display:grid;
   gap:8px;
@@ -604,87 +554,6 @@ body.website-mode #website-preview-frame {
 .website-preview-wrap {
   min-height:70vh
 }
-body.website-mode .app {
-  display:grid;
-  grid-template-columns:220px minmax(0,1fr) 280px;
-  min-height:calc(100vh - 64px)
-}
-body.website-mode .sidebar {
-  display:block
-}
-body.website-mode .rightbar {
-  display:block
-}
-body.website-mode .workspace {
-  padding:16px;
-  min-width:0;
-  width:auto;
-  max-width:none
-}
-body.website-mode .workhead {
-  padding:0;
-  margin:0 0 12px
-}
-body.website-mode #website-preview-controls {
-  padding:10px 0;
-  margin:0!important
-}
-body.website-mode #website-preview-wrap {
-  min-height:520px;
-  padding:10px;
-  border:1px solid #d4c9d3;
-  border-radius:13px;
-  background:#e3dce2;
-  width:100%;
-  overflow:auto
-}
-body.website-mode #website-preview-frame {
-  display:block;
-  width:100%;
-  height:68vh!important;
-  min-height:520px!important;
-  border:0;
-  border-radius:8px;
-  background:#fff
-}
-@media(max-width:1000px) {
-  body.website-mode .app {
-    grid-template-columns:190px minmax(0,1fr)
-  }
-body.website-mode .rightbar {
-    grid-column:1/-1;
-    border-left:0;
-    border-top:1px solid var(--line);
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:14px
-  }
-}
-@media(max-width:650px) {
-  body.website-mode .app {
-    display:flex;
-    flex-direction:column
-  }
-body.website-mode .sidebar {
-    display:block
-  }
-body.website-mode .rightbar {
-    display:block
-  }
-body.website-mode .workspace {
-    padding:13px
-  }
-body.website-mode #website-preview-frame {
-    height:60vh!important;
-    min-height:420px!important
-  }
-body.website-mode .workhead {
-    padding:0
-  }
-body.website-mode #website-preview-controls {
-    padding:10px 0
-  }
-}
 .website-control label {
   display:grid;
   gap:4px;
@@ -715,39 +584,6 @@ body.website-mode #website-preview-controls {
   font-size:10px;
   line-height:1.5;
   color:#827681
-}
-body.website-mode .app {
-  grid-template-columns:320px minmax(0,1fr)!important
-}
-body.website-mode .side-panel {
-  max-height:calc(100vh - 100px);
-  overflow:auto
-}
-body.website-mode .hint,body.website-mode #more-tools,body.website-mode #advanced-tools {
-  display:none!important
-}
-body.website-mode .sidebar>.side-title:nth-of-type(2),body.website-mode .sidebar>.navitem {
-  display:none!important
-}
-body.website-mode .rightbar {
-  display:none!important
-}
-@media(max-width:1000px) {
-  body.website-mode .app {
-    grid-template-columns:220px minmax(0,1fr)!important
-  }
-body.website-mode .rightbar {
-    display:none!important
-  }
-}
-@media(max-width:650px) {
-  body.website-mode .app {
-    display:flex!important;
-    flex-direction:column!important
-  }
-body.website-mode .rightbar {
-    display:none!important
-  }
 }
 /* Simplified website editing: page chooser stays above the preview; element tools appear only after selection. */ body.website-mode .top-actions {
   display:none!important
