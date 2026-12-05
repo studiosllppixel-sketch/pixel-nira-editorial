@@ -823,9 +823,16 @@ function exportCanvasSection(){
  wrapper.innerHTML=clone.innerHTML;
  return {title:canvasPages[activePage]?.title||'Canvas design',html:wrapper.outerHTML,background:bg,position:$('canvas-section-position').value||'after-hero',insertAfter:$('canvas-insert-after')?.value||'hero',aspectRatio:ratio};
 }
-function namespaceCanvasSectionIds(root,pageKey){
- const prefix='published-canvas-'+String(pageKey||'home').replace(/[^a-z0-9_-]/gi,'-')+'-';
- root.querySelectorAll('[id]').forEach(el=>{if(!el.id.startsWith(prefix))el.id=prefix+el.id;});
+function namespaceCanvasSectionIds(root,pageKey,sectionKey){
+ const page=String(pageKey||'home').replace(/[^a-z0-9_-]/gi,'-');
+ const section=String(sectionKey||'canvas').replace(/[^a-z0-9_-]/gi,'-');
+ const pagePrefix='published-canvas-'+page+'-';
+ const prefix=pagePrefix+section+'-';
+ root.querySelectorAll('[id]').forEach(el=>{
+  if(el.id.startsWith(prefix))return;
+  const sourceId=el.id.startsWith(pagePrefix)?el.id.slice(pagePrefix.length):el.id;
+  el.id=prefix+sourceId;
+ });
 }
 function refreshCanvasInsertTargets(){
  const select=$('canvas-insert-after');if(!select)return;const keep=select.value;select.innerHTML='<option value="hero">Hero section</option>';
@@ -841,7 +848,7 @@ function placeCanvasSectionInPreview(section,pageKey,afterNode=null){
  const key=section.id||section.canvasId||section.title||'canvas';
  const existing=[...doc.querySelectorAll('[data-editor-canvas-section]')].find(el=>el.dataset.canvasKey===key);
  if(existing)existing.remove();
- const node=doc.createElement('div');node.dataset.editorCanvasSection='1';node.dataset.canvasKey=key;node.dataset.canvasTitle=section.title||'Canvas';node.innerHTML=section.html;namespaceCanvasSectionIds(node,pageKey);
+ const node=doc.createElement('div');node.dataset.editorCanvasSection='1';node.dataset.canvasKey=key;node.dataset.canvasTitle=section.title||'Canvas';node.innerHTML=section.html;namespaceCanvasSectionIds(node,pageKey,key);
  const placement=section.position||'after-hero',anchorKey=section.insertAfter||'hero';
  const insertAfter=(anchor)=>{
   if(afterNode?.parentNode===anchor.parentNode)anchor.parentNode.insertBefore(node,afterNode.nextSibling);
