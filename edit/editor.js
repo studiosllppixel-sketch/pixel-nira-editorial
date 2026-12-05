@@ -32,13 +32,12 @@ async function optimizeImageForWeb(file){
  let bitmap;
  try{
   bitmap=await createImageBitmap(file);
-  const maxEdge=2560,scale=Math.min(1,maxEdge/Math.max(bitmap.width,bitmap.height));
+  const maxEdge=1920,scale=Math.min(1,maxEdge/Math.max(bitmap.width,bitmap.height));
   const width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
-  if(scale===1&&file.type==='image/webp'&&file.size<3*1024*1024)return {file,type:file.type,optimized:false};
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return {file,type:file.type,optimized:false};
   ctx.drawImage(bitmap,0,0,width,height);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.88));
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
   if(!blob||blob.size>=file.size)return {file,type:file.type,optimized:false};
   const base=String(file.name||'image').replace(/\.[^.]+$/,'');
   return {file:new File([blob],base+'.webp',{type:'image/webp',lastModified:Date.now()}),type:'image/webp',optimized:true};
