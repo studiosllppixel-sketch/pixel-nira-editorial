@@ -96,7 +96,7 @@ async function saveCanvasDraft(){
  // Public brand pages render canvasSections, so keep the linked section HTML in sync with Canvas Studio.
  const currentCanvas=canvasPages[activePage];
  let sections=Array.isArray(content.canvasSections)?content.canvasSections.slice():(content.canvasSection?[content.canvasSection]:[]);
- if(deletedCanvasIds.length){const deleted=new Set(deletedCanvasIds);sections=sections.filter(section=>!section||(!deleted.has(String(section.canvasId||''))&&!deleted.has(String(section.id||''))));content.canvasSections=sections;if(sections.length)content.canvasSection=sections[sections.length-1];else delete content.canvasSection;}
+ if(deletedCanvasIds.length||sections.length){const deleted=new Set(deletedCanvasIds),liveCanvasIds=new Set(canvasPages.map(page=>String(page?.id||'')));sections=sections.filter(section=>{if(!section)return true;const sectionId=String(section.id||''),isDeleted=deleted.has(String(section.canvasId||''))||deleted.has(sectionId)||[...deleted].some(id=>sectionId.startsWith('canvas-section-'+id)),orphanedPageSection=sectionId.startsWith('canvas-section-canvas-')&&!liveCanvasIds.has(sectionId.slice('canvas-section-'.length));return !isDeleted&&!orphanedPageSection;});content.canvasSections=sections;if(sections.length)content.canvasSection=sections[sections.length-1];else delete content.canvasSection;}
  let sectionIndex=sections.findIndex(section=>section&&(section.canvasId===currentCanvas?.id||section.title===currentCanvas?.title));
  if(sectionIndex<0&&sections.length===1)sectionIndex=0;
  if(sectionIndex>=0&&currentCanvas){
