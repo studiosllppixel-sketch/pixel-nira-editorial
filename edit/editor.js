@@ -1011,7 +1011,7 @@ $('canvas-section-remove').addEventListener('click',async()=>{
  }catch(e){websiteStatus('Could not remove canvas section: '+e.message);toast('Remove failed: '+e.message);}
 });
 // Simplified editor workflow: website first, advanced controls on demand.
-$('more-tools').addEventListener('click',()=>{const tools=$('advanced-tools');const open=tools.style.display==='none';tools.style.display=open?'block':'none';$('more-tools').textContent=open?'Hide advanced controls −':'Advanced controls +';});
+$('more-tools').addEventListener('click',()=>{const tools=$('advanced-tools');const open=tools.style.display==='none';tools.style.display=open?'block':'none';$('more-tools').textContent=open?'Hide editing tools −':'More editing tools +';});
 // One explicit workspace switch handler prevents duplicate actions and stale views.
 document.querySelectorAll('[data-workview]').forEach(b=>b.addEventListener('click',async()=>{
  const isWebsite=b.dataset.workview==='website';
