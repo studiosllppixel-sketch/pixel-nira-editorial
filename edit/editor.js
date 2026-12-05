@@ -142,7 +142,15 @@ async function loadCanvasDraft(){
 }
 $('save').addEventListener('click',async()=>{const button=$('save');button.disabled=true;button.textContent='Saving…';try{await saveCanvasDraft();}catch(e){console.error(e);toast('Save failed: '+(e.message||'Please sign in again.'));}finally{button.disabled=false;button.textContent='Save draft';}});
 $('reset').addEventListener('click',()=>{if(!confirm('Reset this canvas to its starter layout?'))return;location.reload()});
-$('preview').addEventListener('click',()=>{document.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));toast('Preview mode — draft remains local to this browser.');});
+$('preview').addEventListener('click',()=>{
+ const previewing=!document.body.classList.contains('canvas-preview-mode');
+ document.body.classList.toggle('canvas-preview-mode',previewing);
+ $('preview').textContent=previewing?'Exit preview':'Preview';
+ $('preview').setAttribute('aria-pressed',String(previewing));
+ if(previewing)document.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));
+ else if(selected)selectEl(selected);
+ toast(previewing?'Canvas preview mode.':'Back to canvas editing.');
+});
 selectEl('headline');
 
 let mediaUploadBrand=null;
@@ -428,6 +436,7 @@ rebindCanvas();
 let workView='canvas';
 async function showWebsitePreview(){
  // Keep the page explicitly selected by the user and expand the real-page preview.
+ document.body.classList.remove('canvas-preview-mode');$('preview').textContent='Preview';$('preview').setAttribute('aria-pressed','false');
  const pageSelect=$('website-edit-page');
  if(pageSelect)pageSelect.value=$('preview-page').value;
  workView='website';
@@ -742,6 +751,7 @@ async function saveWebsiteDraft(){
  finally{button.disabled=false;}
 }
 function showCanvasEditor(){
+ document.body.classList.remove('canvas-preview-mode');$('preview').textContent='Preview';$('preview').setAttribute('aria-pressed','false');
  workView='canvas';
  document.querySelectorAll('[data-workview]').forEach(b=>b.classList.toggle('active',b.dataset.workview===workView));
  $('canvas-wrap').style.display='flex';$('canvas-actions').style.display='flex';$('website-preview-wrap').style.display='none';$('website-preview-controls').style.display='none';$('devicebar').style.display='flex';
