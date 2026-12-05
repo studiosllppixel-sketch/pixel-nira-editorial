@@ -1,5 +1,5 @@
 
-const $=id=>document.getElementById(id);let selected='headline',brand='nira',device='desktop',objectUrl=null,canvasPages=[],activePage=0,dragState=null,websitePage='home';
+const $=id=>document.getElementById(id);let selected='headline',brand='nira',device='desktop',objectUrl=null,canvasPages=[],activePage=0,deletedCanvasIds=[],dragState=null,websitePage='home';
 const els={headline:$('headline'),subcopy:$('subcopy'),photo:$('photo'),caption:$('caption'),kicker:$('kicker')};
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2400)}
 function selectEl(id){selected=id;setTimeout(()=>readElementAnimation(els[id]),0);Object.values(els).forEach(e=>e.classList.remove('selected'));if(els[id])els[id].classList.add('selected');$('selection-note').textContent='Selected: '+(id? id.charAt(0).toUpperCase()+id.slice(1):'Canvas');$('text-content').value=(id==='headline'||id==='subcopy')?els[id].innerText:'';$('text-content').disabled=!(id==='headline'||id==='subcopy');$('font-size').value=parseInt(getComputedStyle(els[id]||els.headline).fontSize)||24;$('text-color').value=rgbHex(getComputedStyle(els[id]||els.headline).color);const activePhoto=id==='photo'&&els.photo;$('image-position-x').disabled=!activePhoto;$('image-position-y').disabled=!activePhoto;if(activePhoto){const pos=getComputedStyle(els.photo).objectPosition;$('image-position-x').value=canvasPositionPercent(pos,0);$('image-position-y').value=canvasPositionPercent(pos,1)}}
@@ -95,7 +95,8 @@ async function saveCanvasDraft(){
  const content=page.draft_content||page.draftContent||page.published_content||page.publishedContent||{};
  // Public brand pages render canvasSections, so keep the linked section HTML in sync with Canvas Studio.
  const currentCanvas=canvasPages[activePage];
- const sections=Array.isArray(content.canvasSections)?content.canvasSections.slice():(content.canvasSection?[content.canvasSection]:[]);
+ let sections=Array.isArray(content.canvasSections)?content.canvasSections.slice():(content.canvasSection?[content.canvasSection]:[]);
+ if(deletedCanvasIds.length){const deleted=new Set(deletedCanvasIds);sections=sections.filter(section=>!section||(!deleted.has(String(section.canvasId||''))&&!deleted.has(String(section.id||''))));content.canvasSections=sections;if(sections.length)content.canvasSection=sections[sections.length-1];else delete content.canvasSection;}
  let sectionIndex=sections.findIndex(section=>section&&(section.canvasId===currentCanvas?.id||section.title===currentCanvas?.title));
  if(sectionIndex<0&&sections.length===1)sectionIndex=0;
  if(sectionIndex>=0&&currentCanvas){
@@ -107,10 +108,12 @@ async function saveCanvasDraft(){
  const response=await fetch('/api/admin/pages',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({pageKey,title:content.pageTitle||page.title||pageKey,content,action:'draft'})});
  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Server draft save failed');
  toast('Canvas draft saved for '+(pageKey==='home'?'Main homepage':pageKey==='pixel-studios'?'Pixel Studios':'Nira Editorial')+'. Included in that page draft; publish when ready.');
+ deletedCanvasIds=[];
 }
 let canvasLoadRequest=0;
 async function loadCanvasDraft(){
  const loadId=++canvasLoadRequest;
+ deletedCanvasIds=[];
  const path=$('preview-page')?.value|| (brand==='nira'?'/nira-editorial/':'/pixel-studios/');
  const pageKey=pageKeyForPath(path);
  const busyTargets=workView==='canvas'?[$('canvas-wrap'),$('canvas-actions'),$('side-panel'),document.querySelector('.rightbar')].filter(Boolean):[];
@@ -122,7 +125,7 @@ async function loadCanvasDraft(){
   const page=(data.pages||data).find(p=>p.page_key===pageKey||p.pageKey===pageKey);
   const content=page?.draft_content||page?.draftContent||page?.published_content||page?.publishedContent||{};
   if(Array.isArray(content.canvasPages)&&content.canvasPages.length){
-   canvasPages=content.canvasPages.map((item,index)=>({html:String(item?.html??starterCanvasHtml),bg:String(item?.bg||content.canvasBackground||'#fbf6f8'),title:String(item?.title||'Canvas '+(index+1))}));
+   canvasPages=content.canvasPages.map((item,index)=>({id:String(item?.id||'canvas-'+pageKey+'-'+(index+1)),html:String(item?.html??starterCanvasHtml),bg:String(item?.bg||content.canvasBackground||'#fbf6f8'),title:String(item?.title||'Canvas '+(index+1))}));
   }else if(typeof content.canvasHtml==='string'&&content.canvasHtml){
    canvasPages=[{html:content.canvasHtml,bg:content.canvasBackground||'#fbf6f8',title:content.pageTitle||'Cover canvas'}];
   }else{
@@ -383,6 +386,22 @@ function activatePage(i){
  document.querySelectorAll('[data-canvas-page]').forEach((b,j)=>b.classList.toggle('active',j===i));
  rebindCanvas();toast('Canvas '+(i+1)+' opened.');
 }
+function deleteCurrentCanvasPage(){
+ if(canvasPages.length<=1){const status=$('canvas-action-status');if(status)status.textContent='Keep at least one canvas on this page.';toast('At least one canvas must remain.');return;}
+ const current=canvasPages[activePage];
+ const owner=$('canvas-owner-label')?.textContent||'this page';
+ if(!confirm('Delete "'+(current?.title||'this canvas')+'" from '+owner+'? This only changes the draft until you save it.'))return;
+ saveActivePage();
+ if(current?.id)deletedCanvasIds.push(String(current.id));
+ canvasPages.splice(activePage,1);
+ activePage=Math.min(activePage,canvasPages.length-1);
+ const page=canvasPages[activePage];
+ $('canvas').innerHTML=page.html;$('canvas').style.background=page.bg||'#fbf6f8';$('page-title').textContent=page.title||'Canvas design';
+ rebindCanvas();
+ if(document.querySelector('[data-panel="canvases"]')?.classList.contains('active'))renderCanvasList();
+ const status=$('canvas-action-status');if(status)status.textContent='Canvas removed from this page draft. Click Save draft to keep the change.';
+ toast('Canvas removed from draft. Save draft to keep the change.');
+}
 function renderCanvasList(){
  const box=$('side-panel');box.innerHTML='<div class="panel-head">Canvas pages</div><p style="font-size:11px;line-height:1.5">Page: <strong id="canvas-owner-label"></strong>. Canvases here belong to this page only.</p><div id="canvas-list"></div><button id="new-canvas-panel">＋ New canvas</button><button id="duplicate-canvas-panel">Duplicate current</button><button id="delete-canvas-panel" style="color:#b4234d;border-color:#e4a4b4">Delete current canvas</button><p id="canvas-action-status" style="font-size:11px;line-height:1.5;color:var(--muted)"></p>';
  const list=$('canvas-list');
@@ -393,7 +412,7 @@ function renderCanvasList(){
  $('canvas-owner-label').textContent=({home:'Main homepage', 'pixel-studios':'Pixel Studios', 'nira-editorial':'Nira Editorial'})[pageKeyForPath($('preview-page')?.value||'/')]||'Main homepage';
  $('new-canvas-panel').onclick=()=>{addCanvas();renderCanvasList();};
  $('duplicate-canvas-panel').onclick=()=>{duplicateCanvas();renderCanvasList();};
- $('delete-canvas-panel').onclick=async()=>{if(canvasPages.length<=1){$('canvas-action-status').textContent='Keep at least one canvas. You cannot delete the only canvas.';toast('At least one canvas must remain.');return;}const current=canvasPages[activePage];if(!confirm('Delete "'+(current?.title||'this canvas')+'" from '+$('canvas-owner-label').textContent+'? This only changes the draft until you save it.'))return;canvasPages.splice(activePage,1);activePage=Math.max(0,activePage-1);const p=canvasPages[activePage];$('canvas').innerHTML=p.html;$('canvas').style.background=p.bg||'#fbf6f8';$('page-title').textContent=p.title||'Canvas design';rebindCanvas();renderCanvasList();$('canvas-action-status').textContent='Canvas deleted from this draft. Click Save draft to keep the change.';toast('Canvas deleted from draft.');};
+ $('delete-canvas-panel').onclick=deleteCurrentCanvasPage;
 }
 async function reorderCanvasPage(index,delta){
  saveActivePage();const next=index+delta;if(next<0||next>=canvasPages.length)return;
@@ -413,7 +432,7 @@ function addCanvas(){
  toast('Blank canvas created. Add text or images to begin.');
 }
 function duplicateCanvas(){saveActivePage();const p=canvasPages[activePage];canvasPages.push({html:p.html,bg:p.bg,title:p.title+' copy'});activePage=canvasPages.length-1;$('canvas').innerHTML=canvasPages[activePage].html;$('canvas').style.background=canvasPages[activePage].bg;$('page-title').textContent=canvasPages[activePage].title;rebindCanvas();renderCanvasList();toast('Canvas duplicated.')}
-$('addcanvas').addEventListener('click',addCanvas);$('duplicatecanvas').addEventListener('click',duplicateCanvas);
+$('addcanvas').addEventListener('click',addCanvas);$('duplicatecanvas').addEventListener('click',duplicateCanvas);$('delete-current-canvas-toolbar').addEventListener('click',deleteCurrentCanvasPage);
 $('layer-up').addEventListener('click',()=>{if(!selected||!els[selected])return;els[selected].style.zIndex=String((parseInt(els[selected].style.zIndex)||3)+1);toast('Layer brought forward.')});
 $('layer-down').addEventListener('click',()=>{if(!selected||!els[selected])return;els[selected].style.zIndex=String(Math.max(1,(parseInt(els[selected].style.zIndex)||3)-1));toast('Layer sent backward.')});
 function pageTextControl(label,id,value,apply){const row=document.createElement('div');row.className='field';const l=document.createElement('label');l.htmlFor=id;l.textContent=label;const input=document.createElement('input');input.id=id;input.value=value;input.addEventListener('input',()=>apply(input.value));row.append(l,input);return row}
