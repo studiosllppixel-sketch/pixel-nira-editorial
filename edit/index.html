@@ -204,7 +204,7 @@ html.motion-v2-ready [data-motion="hero"]{animation:motionHeroIn 1.2s cubic-bezi
    // Rebind through the editor's existing Add/selection system by dispatching a canvas refresh.
    clone.addEventListener('click',ev=>{ev.stopPropagation();document.querySelectorAll('#canvas .selected').forEach(n=>n.classList.remove('selected'));clone.classList.add('selected');refresh()});
    clone.addEventListener('pointerdown',ev=>{if(ev.target===clone){document.querySelectorAll('#canvas .selected').forEach(n=>n.classList.remove('selected'));clone.classList.add('selected');refresh()}});
-   clone.setAttribute('data-editor-duplicate','1');
+   clone.setAttribute('data-editor-duplicate','1');if(typeof window.bindElement==='function')window.bindElement(clone.id);if(typeof window.selectEl==='function')window.selectEl(clone.id);
   }
   refresh();
  }));
