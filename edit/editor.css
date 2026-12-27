@@ -865,3 +865,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .rightbar .btn.dark{background:#b89cff;color:#15121b;border-color:#b89cff}
 .inspector-group .divider{display:none}
 @media(max-width:850px){.rightbar{border-top:1px solid #383342!important;border-left:0!important}.inspector-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.inspector-group h3{grid-column:1/-1}}
+
+
+/* Direct canvas selection and resize affordances */
+#canvas{position:relative;isolation:isolate}
+#selection-overlay{position:absolute;z-index:99999;pointer-events:none;box-sizing:border-box;border:1.5px solid #9b7be0;min-width:2px;min-height:2px}
+#selection-overlay[hidden]{display:none}
+#selection-overlay .selection-outline{position:absolute;inset:0;box-shadow:0 0 0 1px rgba(184,156,255,.18)}
+#selection-overlay .resize-handle{pointer-events:auto;position:absolute;width:12px;height:12px;padding:0;border:2px solid #17131f;border-radius:50%;background:#cbb8ff;box-shadow:0 0 0 1px #a88be9;z-index:2;touch-action:none}
+#selection-overlay .nw{left:-7px;top:-7px;cursor:nwse-resize}
+#selection-overlay .ne{right:-7px;top:-7px;cursor:nesw-resize}
+#selection-overlay .sw{left:-7px;bottom:-7px;cursor:nesw-resize}
+#selection-overlay .se{right:-7px;bottom:-7px;cursor:nwse-resize}
+#selection-overlay .selection-toolbar{pointer-events:auto;position:absolute;left:0;top:-43px;display:flex;align-items:center;gap:4px;padding:4px 6px;background:#191621;border:1px solid #514568;border-radius:9px;box-shadow:0 8px 24px #100d1680;white-space:nowrap}
+#selection-overlay .selection-toolbar span{font:700 9px 'DM Sans',sans-serif;letter-spacing:.12em;color:#cbb8ff;padding:0 6px}
+#selection-overlay .selection-toolbar button{width:27px;height:26px;padding:0;border:0;border-radius:6px;background:#2c2638;color:#f5f0ff;cursor:pointer}
+#selection-overlay .selection-toolbar button:hover{background:#b89cff;color:#17131f}
+#canvas .selected{outline:0!important}
+#canvas .selected:not(#selection-overlay){cursor:move}
+#canvas [contenteditable="true"].selected{cursor:text}
+@media(max-width:700px){#selection-overlay .resize-handle{width:16px;height:16px}#selection-overlay .selection-toolbar{top:-41px}}
