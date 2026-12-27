@@ -140,6 +140,9 @@ html.motion-v2-ready [data-motion="hero"]{animation:motionHeroIn 1.2s cubic-bezi
  targets.forEach((el,index)=>{
   const original=el.textContent; if(!original.trim())return;
   el.setAttribute('aria-label',original);
+  // Replace the original text node before adding animated character spans.
+  // Appending without clearing leaves the phrase visible twice.
+  el.replaceChildren();
   const chars=[...original].map(ch=>{const s=document.createElement('span');s.className='scramble-char';s.textContent=ch===' '?' ':ch;el.appendChild(s);return {node:s,final:ch}});
   let timer=null;
   const run=()=>{if(timer)clearInterval(timer);let frame=0;timer=setInterval(()=>{
