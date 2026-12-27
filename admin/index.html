@@ -13,4 +13,40 @@ small{color:#aaa4b4!important}#message{color:#e0a1b7!important}
 const form=document.getElementById('login'),button=document.getElementById('submit'),message=document.getElementById('message');
 fetch('/api/admin/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?location.replace('/edit/'):null).catch(()=>{});
 form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;button.textContent='Signing in…';message.textContent='';try{const r=await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:form.username.value.trim(),password:form.password.value})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Sign in failed.');location.replace('/edit/');}catch(err){message.textContent=err.message||'Could not sign in. Please try again.';}finally{button.disabled=false;button.textContent='Sign in securely';}});
-</script></body></html>
+</script><style id="site-motion-v2">
+@media (prefers-reduced-motion:no-preference){
+html.motion-v2-ready [data-motion="reveal"]{opacity:0;transform:translate3d(0,34px,0);filter:blur(5px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1),filter .9s ease;transition-delay:var(--motion-delay,0ms)}
+html.motion-v2-ready [data-motion="reveal"].is-visible{opacity:1;transform:none;filter:none}
+html.motion-v2-ready [data-motion="image"]{clip-path:inset(10% 8% 10% 8%);transform:scale(1.045);transition:clip-path 1.25s cubic-bezier(.2,.7,.2,1),transform 1.5s cubic-bezier(.2,.7,.2,1)}
+html.motion-v2-ready [data-motion="image"].is-visible{clip-path:inset(0);transform:scale(1)}
+html.motion-v2-ready [data-motion="hero"]{animation:motionHeroIn 1.2s cubic-bezier(.16,1,.3,1) both}
+@keyframes motionHeroIn{from{opacity:0;transform:translateY(42px);filter:blur(9px)}to{opacity:1;transform:none;filter:blur(0)}}
+.motion-card,.story,.portfolio-card,.theme-gallery-grid figure,.tile,.category-grid>a{transition:transform .65s cubic-bezier(.2,.7,.2,1),box-shadow .65s ease}
+.motion-card:hover,.story:hover,.portfolio-card:hover,.theme-gallery-grid figure:hover,.tile:hover,.category-grid>a:hover{transform:translateY(-7px)}
+#motion-progress{position:fixed;z-index:9999;left:0;top:0;height:2px;width:0;background:linear-gradient(90deg,#8e72c7,#d6c6ff);pointer-events:none}
+}
+@media(prefers-reduced-motion:reduce){[data-motion]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}}
+</style>
+<script id="site-motion-v2-script">
+(()=>{try{
+ const root=document.documentElement;
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const path=location.pathname;
+ const isEditor=path.startsWith('/edit'),isAdmin=path.startsWith('/admin'),isPixel=path.startsWith('/pixel-studios'),isNira=path.startsWith('/nira-editorial');
+ const selectors=isEditor?['.top','.sidebar','.workspace','.workhead','.canvas-wrap','.panel','.field']:isAdmin?['main','main h1','form','main small']:isPixel?['.hero-copy','.hero-visual','.hero h1','.hero p','.marquee','.work-grid>*','.section-title','.manifesto','.contact']:isNira?['.hero','.hero-copy','.hero-image','.section-title','.story','.theme-gallery-theme','.newsletter','footer']:['.hero','.hero>*','.masthead','.ticker','.section-head','.story','.stories>*','.category-grid>a','.brand-panel','.quote blockquote','.tile','.portfolio-card','.manifesto','.newsletter','footer'];
+ const nodes=[...new Set(selectors.flatMap(s=>[...document.querySelectorAll(s)]))].filter(el=>!el.closest('[data-motion-ignore]'));
+ nodes.forEach((el,i)=>{if(el.matches('img,video')){el.dataset.motion='image'}else{el.dataset.motion=(i<5&&!isEditor&&!isAdmin)?'hero':'reveal';el.style.setProperty('--motion-delay',((i%5)*85)+'ms')}});
+ root.classList.add('motion-v2-ready');
+ const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -7% 0px'});
+ nodes.forEach((el,i)=>{if(el.dataset.motion==='hero'&&i<5){el.classList.add('is-visible')}else io.observe(el)});
+ if(!isEditor&&!isAdmin){
+  const bar=document.createElement('div');bar.id='motion-progress';document.body.appendChild(bar);
+  let ticking=false;const update=()=>{const max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+'%';ticking=false};
+  addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(update);ticking=true}},{passive:true});update();
+ }
+ // Stagger cards dynamically added by the CMS without changing their content.
+ const dynamic=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(el=>{if(el.nodeType!==1)return;const found=[el,...el.querySelectorAll('.theme-gallery-theme,.theme-gallery-grid figure,.story,.portfolio-card')];found.forEach((n,i)=>{if(n.dataset.motion)return;n.dataset.motion='reveal';n.style.setProperty('--motion-delay',(i%4*70)+'ms');io.observe(n)})})));
+ dynamic.observe(document.body,{childList:true,subtree:true});
+}catch(e){console.warn('Motion system fallback',e)}})();
+</script>
+</body></html>
