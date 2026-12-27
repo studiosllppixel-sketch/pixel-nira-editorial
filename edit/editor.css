@@ -827,3 +827,23 @@ to {
     animation-delay:0s!important
   }
 }
+
+/* Purple motion-system editor chrome — keep the canvas itself neutral for accurate design work */
+:root{--ink:#f2eff7;--plum:#b89cff;--orchid:#c7b1ff;--paper:#17151e;--line:#393342;--muted:#aaa4b4;--accent:#b89cff}
+body{background:#111015!important;color:#f2eff7!important}
+.top{background:#111015!important;color:#f2eff7!important;border-bottom:1px solid #393342}
+.brand em{color:#c7b1ff!important}
+.status{color:#b9b2c4!important}
+.btn{background:#211e29!important;color:#f2eff7!important;border-color:#4a4258!important}
+.btn.dark,.btn:not(.ghost){background:#b89cff!important;color:#111015!important;border-color:#b89cff!important}
+.btn.ghost{background:transparent!important;color:#e4dafa!important;border-color:#625576!important}
+.app{background:#111015!important}
+.sidebar,.side-panel,.panel,.toolbar,.properties,.inspector{background:#191720!important;color:#f2eff7!important;border-color:#393342!important}
+.side-title,.label,.hint,.help,.muted{color:#aaa4b4!important}
+.navitem{color:#c9c2d3!important;border-color:transparent}
+.navitem.active,.brand-choice button.active,.tab.active{background:#30283d!important;color:#e4d5ff!important;border-color:#9c7bce!important}
+.brand-choice button,.navitem button{background:#211e29!important;color:#e5dfed!important;border-color:#40384d!important}
+input,select,textarea{background:#211e29!important;color:#f2eff7!important;border-color:#494154!important}
+input::placeholder,textarea::placeholder{color:#92899f!important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #b89cff!important}
+.preview,.canvas-preview,.canvas-workspace,.canvas-stage{background:#292630!important}
