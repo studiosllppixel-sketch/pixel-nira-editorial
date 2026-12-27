@@ -213,4 +213,64 @@ html.motion-v2-ready [data-motion="hero"]{animation:motionHeroIn 1.2s cubic-bezi
  setTimeout(refresh,250);
 }catch(e){console.warn('Canvas manipulation UI',e)}})();
 </script>
+
+<style id="single-panel-editor-layout">
+/* Canvas Studio: one workspace, one inspector. No left rail or bottom control wall. */
+body.canvas-studio-mode .app{grid-template-columns:minmax(0,1fr) 310px!important;align-items:stretch}
+body.canvas-studio-mode .sidebar{display:none!important}
+body.canvas-studio-mode .workspace{grid-column:1;min-width:0;padding:18px 22px!important}
+body.canvas-studio-mode .rightbar{grid-column:2;grid-row:1;display:block!important;position:sticky;top:12px;align-self:start;height:calc(100vh - 24px);max-height:calc(100vh - 24px);overflow:auto;border:1px solid #393342!important;border-radius:14px;margin:12px 12px 12px 0;padding:16px!important}
+body.canvas-studio-mode #canvas-actions{display:none!important}
+body.canvas-studio-mode #canvas-actions-drawer{display:block!important;margin-top:18px;border-top:1px solid #393342;padding-top:14px}
+body.canvas-studio-mode #canvas-actions-drawer>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid #494154;border-radius:10px;background:#211e29;color:#e9e1f6;font-size:12px;font-weight:700}
+body.canvas-studio-mode #canvas-actions-drawer>summary::-webkit-details-marker{display:none}
+body.canvas-studio-mode #canvas-actions-drawer[open]>summary{border-color:#9d83ca}
+body.canvas-studio-mode #canvas-actions-drawer .canvas-toolbar{display:flex!important;flex-direction:column!important;gap:10px!important;margin-top:10px}
+body.canvas-studio-mode #canvas-actions-drawer .toolbar-group{display:block;background:#1e1b26;border:1px solid #393342;border-radius:9px;padding:10px}
+body.canvas-studio-mode #canvas-actions-drawer .toolbar-label{margin-bottom:8px;color:#bca8e9}
+body.canvas-studio-mode #canvas-actions-drawer .toolbar-buttons{display:flex;flex-wrap:wrap;gap:6px}
+body.canvas-studio-mode #canvas-actions-drawer .toolbar-buttons .btn,
+body.canvas-studio-mode #canvas-actions-drawer .toolbar-buttons label.btn{min-height:34px;font-size:10px;padding:7px 9px;flex:1 1 auto}
+body.canvas-studio-mode #canvas-actions-drawer .toolbar-destinations .toolbar-buttons{grid-template-columns:1fr}
+body.canvas-studio-mode #canvas-actions-drawer .toolbar-placement{grid-column:auto}
+body.canvas-studio-mode #canvas-actions-drawer .toolbar-select-label{display:grid;gap:5px;margin:6px 0}
+body.canvas-studio-mode #canvas-actions-drawer .toolbar-select-label select{width:100%;min-width:0}
+body.canvas-studio-mode #canvas-actions-drawer .toolbar-footer{justify-content:flex-start}
+body.canvas-studio-mode .rightbar>.panel-title{margin-bottom:4px!important}
+body.canvas-studio-mode .inspector-selection{position:sticky;top:0;z-index:3}
+body.canvas-studio-mode .canvas-wrap{min-height:calc(100vh - 155px);padding:22px}
+body.canvas-studio-mode .workhead{margin-bottom:12px}
+body.canvas-studio-mode .workhead p{max-width:520px}
+body.canvas-studio-mode .rightbar .inspector-group{display:block!important}
+body.canvas-studio-mode .rightbar .inspector-group[hidden]{display:none!important}
+@media(max-width:850px){
+ body.canvas-studio-mode .app{display:flex!important;flex-direction:column!important}
+ body.canvas-studio-mode .workspace{order:1;padding:10px!important}
+ body.canvas-studio-mode .rightbar{order:2;position:relative;top:auto;width:auto;height:auto;max-height:none;margin:0 10px 12px;border-radius:12px}
+ body.canvas-studio-mode .canvas-wrap{min-height:460px}
+}
+@media(max-width:600px){
+ body.canvas-studio-mode .canvas-wrap{min-height:380px;padding:10px}
+ body.canvas-studio-mode .rightbar{padding:12px!important}
+ body.canvas-studio-mode #canvas-actions-drawer .toolbar-buttons .btn{flex:1 1 44%}
+}
+</style>
+<script id="single-panel-editor-mode">
+(()=>{try{
+ const body=document.body,bar=document.querySelector('.rightbar'),actions=document.getElementById('canvas-actions');
+ if(!bar||!actions)return;
+ const drawer=document.createElement('details');drawer.id='canvas-actions-drawer';
+ const summary=document.createElement('summary');summary.innerHTML='<span>Canvas actions & placement</span><span aria-hidden="true">＋</span>';
+ drawer.appendChild(summary);drawer.appendChild(actions);bar.appendChild(drawer);
+ const sync=()=>{
+  const canvasActive=!body.classList.contains('website-mode')&&!body.classList.contains('canvas-preview-mode');
+  body.classList.toggle('canvas-studio-mode',canvasActive);
+  summary.lastElementChild.textContent=drawer.open?'−':'＋';
+ };
+ new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['class']});
+ drawer.addEventListener('toggle',()=>{summary.lastElementChild.textContent=drawer.open?'−':'＋'});
+ sync();
+}catch(e){console.warn('Single panel editor layout fallback',e)}})();
+</script>
+
 </body></html>
