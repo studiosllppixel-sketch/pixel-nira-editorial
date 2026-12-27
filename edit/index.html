@@ -148,4 +148,69 @@ html.motion-v2-ready [data-motion="hero"]{animation:motionHeroIn 1.2s cubic-bezi
  refresh();
 }catch(e){console.warn('Contextual inspector setup',e)}})();
 </script>
+<script id="canvas-direct-manipulation">
+(()=>{try{
+ const canvas=document.getElementById('canvas');if(!canvas)return;
+ const wrap=document.getElementById('canvas-wrap');
+ const overlay=document.createElement('div');overlay.id='selection-overlay';overlay.innerHTML='<div class="selection-outline"></div><button class="resize-handle nw" data-handle="nw" aria-label="Resize top left"></button><button class="resize-handle ne" data-handle="ne" aria-label="Resize top right"></button><button class="resize-handle sw" data-handle="sw" aria-label="Resize bottom left"></button><button class="resize-handle se" data-handle="se" aria-label="Resize bottom right"></button><div class="selection-toolbar"><span id="selection-kind">ELEMENT</span><button type="button" data-action="front" title="Bring forward">↑</button><button type="button" data-action="back" title="Send backward">↓</button><button type="button" data-action="duplicate" title="Duplicate">⧉</button><button type="button" data-action="delete" title="Delete">×</button></div>';
+ canvas.appendChild(overlay);
+ let active=null,resize=null;
+ const selected=()=>canvas.querySelector('.selected:not(#selection-overlay)');
+ const place=()=>{
+  active=selected();
+  if(!active||active===canvas){overlay.hidden=true;return}
+  overlay.hidden=false;
+  const cr=canvas.getBoundingClientRect(),r=active.getBoundingClientRect();
+  overlay.style.left=(r.left-cr.left)+'px';overlay.style.top=(r.top-cr.top)+'px';
+  overlay.style.width=r.width+'px';overlay.style.height=r.height+'px';
+  const image=active.tagName==='IMG';document.getElementById('selection-kind').textContent=image?'IMAGE':(active.isContentEditable?'TEXT':'ELEMENT');
+  overlay.classList.toggle('is-image',image);
+ };
+ const refresh=()=>requestAnimationFrame(place);
+ const mo=new MutationObserver(refresh);mo.observe(canvas,{subtree:true,attributes:true,attributeFilter:['class','style'],childList:true});
+ new ResizeObserver(refresh).observe(canvas);
+ canvas.addEventListener('scroll',refresh);window.addEventListener('resize',refresh);
+ canvas.addEventListener('pointerup',refresh,true);canvas.addEventListener('click',refresh,true);
+ overlay.addEventListener('pointerdown',e=>{
+  const handle=e.target.closest('[data-handle]');if(!handle)return;
+  e.preventDefault();e.stopPropagation();active=selected();if(!active)return;
+  const rect=active.getBoundingClientRect(),cr=canvas.getBoundingClientRect();
+  resize={handle:handle.dataset.handle,startX:e.clientX,startY:e.clientY,width:rect.width,height:rect.height,left:rect.left-cr.left,top:rect.top-cr.top,canvasWidth:cr.width,canvasHeight:cr.height};
+  handle.setPointerCapture?.(e.pointerId);
+ });
+ overlay.addEventListener('pointermove',e=>{
+  if(!resize||!active)return;
+  const dx=e.clientX-resize.startX,dy=e.clientY-resize.startY,h=resize.handle;
+  const w=Math.max(28,resize.width+((h.includes('e')?1:0)-(h.includes('w')?1:0))*dx);
+  const ht=Math.max(24,resize.height+((h.includes('s')?1:0)-(h.includes('n')?1:0))*dy);
+  active.style.width=(w/resize.canvasWidth*100)+'%';active.style.height=(ht/resize.canvasHeight*100)+'%';
+  if(active.tagName==='IMG'){active.style.objectFit='cover';}
+  if(h.includes('w'))active.style.left=((resize.left+resize.width-w)/resize.canvasWidth*100)+'%';
+  if(h.includes('n'))active.style.top=((resize.top+resize.height-ht)/resize.canvasHeight*100)+'%';
+  refresh();
+ });
+ const end=()=>{resize=null;refresh()};overlay.addEventListener('pointerup',end);overlay.addEventListener('pointercancel',end);
+ overlay.querySelector('.selection-toolbar').addEventListener('pointerdown',e=>e.stopPropagation());
+ overlay.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>{
+  active=selected();if(!active)return;
+  const action=btn.dataset.action;
+  if(action==='delete'){document.getElementById('delete')?.click();}
+  if(action==='front')active.style.zIndex=String((parseInt(active.style.zIndex)||3)+1);
+  if(action==='back')active.style.zIndex=String(Math.max(1,(parseInt(active.style.zIndex)||3)-1));
+  if(action==='duplicate'){
+   const clone=active.cloneNode(true);clone.id='added-'+(active.tagName==='IMG'?'image-':'text-')+Date.now();
+   clone.style.left=(parseFloat(active.style.left||'8')+2)+'%';clone.style.top=(parseFloat(active.style.top||'12')+2)+'%';
+   clone.classList.remove('selected');canvas.insertBefore(clone,overlay);
+   // Rebind through the editor's existing Add/selection system by dispatching a canvas refresh.
+   clone.addEventListener('click',ev=>{ev.stopPropagation();document.querySelectorAll('#canvas .selected').forEach(n=>n.classList.remove('selected'));clone.classList.add('selected');refresh()});
+   clone.addEventListener('pointerdown',ev=>{if(ev.target===clone){document.querySelectorAll('#canvas .selected').forEach(n=>n.classList.remove('selected'));clone.classList.add('selected');refresh()}});
+   clone.setAttribute('data-editor-duplicate','1');
+  }
+  refresh();
+ }));
+ document.getElementById('canvas').addEventListener('pointerdown',e=>{if(e.target===canvas){overlay.hidden=true}},true);
+ document.querySelectorAll('[data-device]').forEach(b=>b.addEventListener('click',refresh));
+ setTimeout(refresh,250);
+}catch(e){console.warn('Canvas manipulation UI',e)}})();
+</script>
 </body></html>
