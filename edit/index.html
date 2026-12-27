@@ -95,4 +95,56 @@ html.motion-v2-ready [data-motion="hero"]{animation:motionHeroIn 1.2s cubic-bezi
  dynamic.observe(document.body,{childList:true,subtree:true});
 }catch(e){console.warn('Motion system fallback',e)}})();
 </script>
+<script id="contextual-inspector">
+(()=>{try{
+ const bar=document.querySelector('.rightbar');if(!bar)return;
+ const heading=bar.querySelector('.panel-title');
+ const field=id=>document.getElementById(id)?.closest('.field');
+ const groups=[
+  {id:'inspector-text',title:'Typography',items:['text-content','font-size','text-color','font-family','text-align','letter-spacing','font-weight']},
+  {id:'inspector-image',title:'Image',items:['image-width','image-height','image-scale','image-position-x','image-position-y','image-opacity']},
+  {id:'inspector-animation',title:'Motion',items:['element-animation','element-animation-duration','element-animation-delay','apply-element-animation','clear-element-animation']},
+  {id:'inspector-layer',title:'Layer',items:['layer-up','layer-down','lock-element','delete']},
+  {id:'inspector-background',title:'Canvas background',items:['canvas-color']},
+  {id:'inspector-caption',title:'Caption',items:['caption-content']}
+ ];
+ const groupsEls={};
+ groups.forEach(g=>{const section=document.createElement('section');section.className='inspector-group';section.id=g.id;const h=document.createElement('h3');h.textContent=g.title;section.appendChild(h);g.items.forEach(id=>{const node=field(id)||document.getElementById(id)?.closest('.field')||document.getElementById(id)?.parentElement;if(node&&node.parentElement!==section)section.appendChild(node)});bar.appendChild(section);groupsEls[g.id]=section});
+ // Give the controls that were previously missing a compact, native-feeling home.
+ const addControl=(id,label,type,defaultValue,options)=>{
+  const section=groupsEls['inspector-text'];const wrap=document.createElement('div');wrap.className='field';const lab=document.createElement('label');lab.htmlFor=id;lab.textContent=label;const input=type==='select'?document.createElement('select'):document.createElement('input');input.id=id;if(type==='select'){options.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;input.appendChild(o)})}else{input.type=type;input.value=defaultValue}wrap.append(lab,input);section.appendChild(wrap);return input;
+ };
+ const align=addControl('text-align','Alignment','select','left',[['left','Left'],['center','Centre'],['right','Right']]);
+ const spacing=addControl('letter-spacing','Letter spacing','range','0');spacing.min=-2;spacing.max=12;spacing.step=.5;
+ const weight=addControl('font-weight','Weight','select','400',[['400','Regular'],['500','Medium'],['600','Semibold'],['700','Bold']]);
+ const opacityWrap=document.createElement('div');opacityWrap.className='field';opacityWrap.innerHTML='<label for="image-opacity">Opacity</label><input id="image-opacity" type="range" min="10" max="100" value="100">';groupsEls['inspector-image'].appendChild(opacityWrap);
+ const status=document.createElement('p');status.className='inspector-selection';status.id='inspector-selection';status.textContent='Select an element on the canvas';bar.insertBefore(status,groupsEls['inspector-text']);
+ const setVisible=(ids)=>groups.forEach(g=>groupsEls[g.id].hidden=!ids.includes(g.id));
+ const refresh=()=>{
+  const key=window.__editorSelected||'headline';const el=document.getElementById(key);
+  const isImage=!!el&&el.tagName==='IMG';const isCanvas=!el;
+  status.textContent=isCanvas?'Canvas background selected':(isImage?'Image selected':(el?.isContentEditable||el?.matches('h1,h2,h3,p,div,span')?'Text selected':'Element selected'));
+  if(isImage)setVisible(['inspector-image','inspector-animation','inspector-layer']);
+  else if(isCanvas)setVisible(['inspector-background']);
+  else if(key==='caption')setVisible(['inspector-text','inspector-caption','inspector-animation','inspector-layer']);
+  else setVisible(['inspector-text','inspector-animation','inspector-layer']);
+  if(el){
+   align.value=el.style.textAlign||getComputedStyle(el).textAlign||'left';
+   spacing.value=parseFloat(el.style.letterSpacing)||0;
+   weight.value=el.style.fontWeight||getComputedStyle(el).fontWeight||'400';
+   if(isImage)document.getElementById('image-opacity').value=Math.round((parseFloat(el.style.opacity||getComputedStyle(el).opacity)||1)*100);
+  }
+ };
+ const original=window.selectEl;
+ if(typeof original==='function')window.selectEl=function(id){window.__editorSelected=id||'';const result=original.apply(this,arguments);requestAnimationFrame(refresh);return result};
+ document.querySelectorAll('[data-panel]').forEach(n=>n.addEventListener('click',()=>setTimeout(refresh,0)));
+ document.getElementById('canvas').addEventListener('click',e=>{if(e.target===e.currentTarget){window.__editorSelected='';setTimeout(refresh,0)}},true);
+ align.addEventListener('input',()=>{const el=document.getElementById(window.__editorSelected);if(el)el.style.textAlign=align.value});
+ spacing.addEventListener('input',()=>{const el=document.getElementById(window.__editorSelected);if(el)el.style.letterSpacing=spacing.value+'px'});
+ weight.addEventListener('change',()=>{const el=document.getElementById(window.__editorSelected);if(el)el.style.fontWeight=weight.value});
+ document.getElementById('image-opacity').addEventListener('input',e=>{const el=document.getElementById(window.__editorSelected);if(el)el.style.opacity=String(Number(e.target.value)/100)});
+ document.getElementById('text-content').addEventListener('input',()=>{const el=document.getElementById(window.__editorSelected);if(el&&el.isContentEditable&&el.id!=='headline'&&el.id!=='subcopy')el.innerText=document.getElementById('text-content').value});
+ refresh();
+}catch(e){console.warn('Contextual inspector setup',e)}})();
+</script>
 </body></html>
