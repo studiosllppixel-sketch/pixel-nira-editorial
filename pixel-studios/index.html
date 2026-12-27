@@ -187,4 +187,30 @@ html.motion-v2-ready [data-motion="hero"]{animation:motionHeroIn 1.2s cubic-bezi
  dynamic.observe(document.body,{childList:true,subtree:true});
 }catch(e){console.warn('Motion system fallback',e)}})();
 </script>
+<style id="kinetic-scramble-style">
+@media(prefers-reduced-motion:no-preference){
+ .scramble-char{display:inline-block;min-width:.32em;will-change:contents}
+ [data-scramble]:hover .scramble-char{ text-shadow:0 0 18px color-mix(in srgb,currentColor 38%,transparent)}
+}
+</style>
+<script id="kinetic-text-scramble">
+(()=>{try{
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const targets=document.querySelectorAll('[data-scramble]');
+ const glyphs='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
+ targets.forEach((el,index)=>{
+  const original=el.textContent; if(!original.trim())return;
+  el.setAttribute('aria-label',original);
+  const chars=[...original].map(ch=>{const s=document.createElement('span');s.className='scramble-char';s.textContent=ch===' '?' ':ch;el.appendChild(s);return {node:s,final:ch}});
+  let timer=null;
+  const run=()=>{if(timer)clearInterval(timer);let frame=0;timer=setInterval(()=>{
+   let settled=0;
+   chars.forEach((c,i)=>{if(c.final===' '||frame>i*2+12){c.node.textContent=c.final===' '?' ':c.final;settled++}else c.node.textContent=glyphs[Math.floor(Math.random()*glyphs.length)]});
+   frame++;if(settled===chars.length)clearInterval(timer);
+  },32)};
+  setTimeout(run,420+index*220);
+  el.addEventListener('mouseenter',run);
+ });
+}catch(e){console.warn('Text scramble fallback',e)}})();
+</script>
 </body></html>
