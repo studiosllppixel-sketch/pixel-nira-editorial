@@ -273,4 +273,77 @@ body.canvas-studio-mode .rightbar .inspector-group[hidden]{display:none!importan
 }catch(e){console.warn('Single panel editor layout fallback',e)}})();
 </script>
 
+
+<style id="canvas-studio-redesign">
+:root{--accent:#bd83ef;--accent-soft:#ead6ff;--accent-deep:#8750b8;--night:#0d0a12;--panel:#17131e;--panel2:#211a2a;--stroke:#352b40;--text:#f5eff9;--subtle:#aaa0b3}
+body{background:#0d0a12!important;color:#f5eff9!important;font-family:'DM Sans',sans-serif}
+.top{height:72px;padding:0 24px;background:#0d0a12!important;border-bottom:1px solid #352b40;position:sticky;top:0;z-index:100}
+.brand{font:500 25px 'Playfair Display',serif;letter-spacing:-.025em}.brand em{font-family:'DM Sans',sans-serif;font-size:18px;color:#c995f3!important;margin:0 12px}
+.status{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#b8a9c7!important}
+.top-actions{align-items:center}.top-actions .btn{min-height:42px;padding:10px 18px;border-radius:10px}
+.top-actions .btn.dark,.top-actions #save{background:linear-gradient(135deg,#d6a0ff,#a65de0)!important;color:#170d20!important;border-color:#c58af5!important}
+.app{grid-template-columns:250px minmax(420px,1fr) 350px!important;min-height:calc(100vh - 72px);align-items:stretch}
+.sidebar{display:block!important;background:#15111b!important;border-right:1px solid #352b40!important;padding:22px 14px!important;min-width:0}
+.side-title{color:#a99bb7!important;font-size:10px;letter-spacing:.15em}
+.brand-choice button{background:#201a29!important;color:#e8dff0!important;border:1px solid #40344b!important;border-radius:9px;min-height:42px}
+.brand-choice button.active{background:#422653!important;color:#f7eaff!important;border-color:#bd83ef!important}
+.navitem{color:#c8bdcf!important;border-radius:9px;margin:3px 0;min-height:42px}
+.navitem.active{background:#382348!important;color:#f5eaff!important}
+.side-panel,.hint{background:#1c1723!important;border:1px solid #352b40!important;color:#bfb2c9!important;border-radius:11px}
+.side-panel button{background:#241c2c!important;color:#eee5f4!important;border-color:#42354d!important}
+.workspace{padding:22px 24px!important;min-width:0;background:#0d0a12}
+.workhead{margin-bottom:16px}.workhead h1{font:500 25px 'Playfair Display',serif;color:#f4edf8}.workhead p{color:#a99db1}
+.devicebar{background:#1b1622;border:1px solid #352b40;border-radius:11px;padding:4px}
+.devicebar button{color:#d3c7dc;min-height:36px;border-radius:8px}
+.devicebar button.active{background:#75439a;color:white;box-shadow:0 2px 12px #a45dd044}
+.canvas-wrap{background:#18131e!important;border:1px solid #3b3046!important;border-radius:12px!important;min-height:calc(100vh - 190px);padding:18px!important}
+.canvas{box-shadow:0 18px 55px #0008!important}
+.rightbar{display:block!important;grid-column:3!important;grid-row:1!important;position:sticky;top:84px;align-self:start;height:calc(100vh - 96px);max-height:calc(100vh - 96px);overflow:auto;background:#15111b!important;border:1px solid #352b40!important;border-radius:13px;margin:12px 12px 12px 0;padding:16px!important;color:#f5eff9}
+.rightbar .panel-title{font-size:15px;color:#f5eff9;margin:0 0 14px}
+.rightbar .field label{color:#ded3e7}.rightbar input,.rightbar select,.rightbar textarea{background:#211a2a!important;color:#f5eff9!important;border-color:#40344b!important;border-radius:8px}
+.rightbar .divider{background:#352b40}
+.rightbar .btn{background:#261d30!important;color:#f1e6fa!important;border-color:#4a3a57!important}
+.rightbar .btn.dark{background:#bd83ef!important;color:#170d20!important}
+.rightbar .inspector-selection{background:#211a2a;border:1px solid #40344b;border-radius:9px;padding:10px;color:#d9c6e9;font-size:11px}
+.inspector-group{border-top:1px solid #352b40;padding-top:12px;margin-top:12px}
+.inspector-group h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c8a1e8;margin:0 0 12px}
+#canvas-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+#canvas-actions .toolbar-group{background:#17131e;border:1px solid #352b40;border-radius:10px;padding:10px}
+#canvas-actions .toolbar-label{color:#c6a0e7;font-size:9px}
+#canvas-actions .toolbar-buttons .btn{background:#241c2c!important;color:#eee5f4!important;border-color:#42354d!important;font-size:10px;min-height:34px}
+#canvas-actions-drawer{display:none!important}
+body.canvas-studio-mode .app{grid-template-columns:250px minmax(420px,1fr) 350px!important}
+body.canvas-studio-mode .sidebar{display:block!important}
+body.canvas-studio-mode .workspace{grid-column:2!important;padding:22px 24px!important}
+body.canvas-studio-mode .rightbar{grid-column:3!important;grid-row:1!important;position:sticky!important;top:84px!important;height:calc(100vh - 96px)!important;max-height:calc(100vh - 96px)!important;margin:12px 12px 12px 0!important}
+body.canvas-studio-mode #canvas-actions{display:grid!important}
+body.canvas-studio-mode #canvas-actions-drawer{display:none!important}
+body.canvas-studio-mode .canvas-wrap{min-height:calc(100vh - 190px)!important}
+#selection-overlay .selection-outline{border-color:#c58af5!important}
+#selection-overlay .resize-handle{background:#f5eaff!important;border-color:#a45de0!important}
+#selection-overlay .selection-toolbar{background:#211a2a!important;border:1px solid #a45de0!important;border-radius:9px}
+#selection-overlay .selection-toolbar button{color:#f6eaff!important}
+@media(max-width:1100px){.app,body.canvas-studio-mode .app{grid-template-columns:210px minmax(0,1fr)!important}.rightbar,body.canvas-studio-mode .rightbar{grid-column:1/-1!important;grid-row:auto!important;position:relative!important;top:auto!important;height:auto!important;max-height:none!important;margin:0 12px 14px!important}.workspace,body.canvas-studio-mode .workspace{grid-column:2!important}.sidebar{grid-row:1 / span 2}}
+@media(max-width:700px){.top{height:auto;min-height:66px;flex-wrap:wrap;padding:10px 14px}.brand{font-size:20px}.status{display:none}.top-actions{width:100%;display:flex}.app,body.canvas-studio-mode .app{display:flex!important;flex-direction:column!important}.sidebar{order:0;padding:12px!important}.workspace,body.canvas-studio-mode .workspace{order:1;padding:12px!important}.rightbar,body.canvas-studio-mode .rightbar{order:2;margin:0 10px 12px!important;padding:14px!important}.canvas-wrap,body.canvas-studio-mode .canvas-wrap{min-height:420px!important;padding:10px!important}.sidebar .hint{display:none}.brand-choice{margin-bottom:10px}}
+</style>
+<script id="canvas-studio-redesign-script">
+(()=>{try{
+ const body=document.body,bar=document.querySelector('.rightbar'),actions=document.getElementById('canvas-actions'),drawer=document.getElementById('canvas-actions-drawer');
+ if(drawer&&actions){drawer.parentNode.insertBefore(actions,drawer);drawer.remove()}
+ body.classList.add('canvas-studio-mode');
+ const brand=document.querySelector('.brand');if(brand)brand.innerHTML='Pixel Studios <em>×</em> NIRA Editorial <span style="font:10px DM Sans,sans-serif;letter-spacing:.14em;color:#c9a8e6;margin-left:16px">CANVAS STUDIO</span>';
+ const status=document.querySelector('.status');if(status)status.textContent='EDITORIAL DESIGN WORKSPACE';
+ const title=document.getElementById('page-title');if(title)title.textContent='Canvas Studio';
+ const help=document.getElementById('workspace-help');if(help)help.textContent='Select an element on the canvas to edit its properties.';
+ if(bar&&!bar.querySelector('.inspector-tabs')){
+  const tabs=document.createElement('div');tabs.className='inspector-tabs';tabs.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 16px';
+  [['style','Style'],['animate','Animate'],['arrange','Arrange']].forEach(([key,label],i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.inspectorTab=key;b.style.cssText='padding:10px 5px;border:1px solid #40344b;border-radius:8px;background:#211a2a;color:#d8cbe4;font-size:11px;font-weight:700';if(i===0){b.style.background='#75439a';b.style.color='#fff'}tabs.appendChild(b)});
+  bar.insertBefore(tabs,bar.firstChild);
+  tabs.addEventListener('click',e=>{const b=e.target.closest('[data-inspector-tab]');if(!b)return;const key=b.dataset.inspectorTab;tabs.querySelectorAll('button').forEach(x=>{x.style.background=x===b?'#75439a':'#211a2a';x.style.color=x===b?'#fff':'#d8cbe4'});bar.querySelectorAll('.inspector-group').forEach(g=>{const id=g.id;g.style.display=key==='style'?['inspector-text','inspector-image','inspector-background','inspector-caption'].includes(id)?'block':'none':key==='animate'?id==='inspector-animation'?'block':'none':id==='inspector-layer'?'block':'none'})});
+ }
+ const page=document.querySelector('.sidebar .side-title');if(page)page.textContent='Pages & tools';
+ const note=document.getElementById('selection-note');if(note)note.style.color='#c8b4d9';
+}catch(e){console.warn('Canvas Studio redesign',e)}})();
+</script>
+
 </body></html>
