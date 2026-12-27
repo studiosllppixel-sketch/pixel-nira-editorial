@@ -104,7 +104,7 @@ html.motion-v2-ready [data-motion="hero"]{animation:motionHeroIn 1.2s cubic-bezi
   {id:'inspector-text',title:'Typography',items:['text-content','font-size','text-color','font-family','text-align','letter-spacing','font-weight']},
   {id:'inspector-image',title:'Image',items:['image-width','image-height','image-scale','image-position-x','image-position-y','image-opacity']},
   {id:'inspector-animation',title:'Motion',items:['element-animation','element-animation-duration','element-animation-delay','apply-element-animation','clear-element-animation']},
-  {id:'inspector-layer',title:'Layer',items:['layer-up','layer-down','lock-element','delete']},
+  {id:'inspector-layer',title:'Layer',items:['layer-up','layer-down','lock-element']},
   {id:'inspector-background',title:'Canvas background',items:['canvas-color']},
   {id:'inspector-caption',title:'Caption',items:['caption-content']}
  ];
@@ -118,6 +118,7 @@ html.motion-v2-ready [data-motion="hero"]{animation:motionHeroIn 1.2s cubic-bezi
  const spacing=addControl('letter-spacing','Letter spacing','range','0');spacing.min=-2;spacing.max=12;spacing.step=.5;
  const weight=addControl('font-weight','Weight','select','400',[['400','Regular'],['500','Medium'],['600','Semibold'],['700','Bold']]);
  const opacityWrap=document.createElement('div');opacityWrap.className='field';opacityWrap.innerHTML='<label for="image-opacity">Opacity</label><input id="image-opacity" type="range" min="10" max="100" value="100">';groupsEls['inspector-image'].appendChild(opacityWrap);
+ const deleteButton=document.createElement('button');deleteButton.type='button';deleteButton.className='btn';deleteButton.textContent='Delete selected element';deleteButton.addEventListener('click',()=>document.getElementById('delete')?.click());groupsEls['inspector-layer'].appendChild(deleteButton);
  const status=document.createElement('p');status.className='inspector-selection';status.id='inspector-selection';status.textContent='Select an element on the canvas';bar.insertBefore(status,groupsEls['inspector-text']);
  const setVisible=(ids)=>groups.forEach(g=>groupsEls[g.id].hidden=!ids.includes(g.id));
  const refresh=()=>{
