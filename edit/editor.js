@@ -11,7 +11,7 @@ document.querySelectorAll('[data-brand]').forEach(b=>b.addEventListener('click',
 document.querySelectorAll('[data-device]').forEach(b=>b.addEventListener('click',()=>{device=b.dataset.device;document.querySelectorAll('[data-device]').forEach(x=>x.classList.toggle('active',x===b));$('canvas').classList.toggle('mobile',device==='mobile');$('canvas').classList.toggle('tablet',device==='tablet');const frame=$('website-preview-frame');if(frame&&document.body.classList.contains('website-mode')){frame.style.maxWidth=device==='mobile'?'390px':device==='tablet'?'900px':'none';frame.style.width='100%';frame.style.margin='0 auto';}}));
 $('text-content').addEventListener('input',()=>{if(selected==='headline'||selected==='subcopy')els[selected].innerText=$('text-content').value});
 $('font-size').addEventListener('input',()=>{if(selected&&els[selected])els[selected].style.fontSize=$('font-size').value+'px'});
-$('text-color').addEventListener('input',()=>{if(selected&&els[selected]&&(selected==='headline'||selected==='subcopy'))els[selected].style.color=$('text-color').value});
+$('text-color').addEventListener('input',()=>{if(selected&&els[selected])els[selected].style.color=$('text-color').value});
 $('font-family').addEventListener('change',()=>{if(selected&&els[selected])els[selected].style.fontFamily=$('font-family').value==='serif'?'Playfair Display, Georgia, serif':$('font-family').value==='sans'?'DM Sans, Arial, sans-serif':'Allura, cursive'});
 $('canvas-color').addEventListener('input',()=> $('canvas').style.background=$('canvas-color').value);
 function selectedCanvasImage(){const el=els[selected];return el&&el.tagName==='IMG'?el:null}
