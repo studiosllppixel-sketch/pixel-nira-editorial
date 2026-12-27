@@ -380,7 +380,7 @@ function rebindCanvas(){
  Object.keys(els).forEach(bindElement);
  selectEl(els.headline?'headline':Object.keys(els)[0]);
 }
-function saveActivePage(){canvasPages[activePage]={html:$('canvas').innerHTML,bg:$('canvas').style.background||getComputedStyle($('canvas')).backgroundColor,title:$('page-title').textContent};}
+function saveActivePage(){const clean=$('canvas').cloneNode(true);clean.querySelector('#selection-overlay')?.remove();canvasPages[activePage]={html:clean.innerHTML,bg:$('canvas').style.background||getComputedStyle($('canvas')).backgroundColor,title:$('page-title').textContent};}
 function activatePage(i){
  saveActivePage();activePage=i;const p=canvasPages[i];$('canvas').innerHTML=p.html;$('canvas').style.background=p.bg;$('page-title').textContent=p.title;
  document.querySelectorAll('[data-canvas-page]').forEach((b,j)=>b.classList.toggle('active',j===i));
@@ -864,6 +864,7 @@ $('preview-section').addEventListener('change',loadWebsiteSection);
 function exportCanvasSection(){
  const canvas=$('canvas'),rect=canvas.getBoundingClientRect();
  const clone=canvas.cloneNode(true);
+ clone.querySelector('#selection-overlay')?.remove();
  clone.classList.remove('mobile','tablet');
  clone.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));
  clone.querySelectorAll('[contenteditable="true"]').forEach(el=>el.removeAttribute('contenteditable'));
