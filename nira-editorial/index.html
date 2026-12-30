@@ -155,4 +155,40 @@ html.motion-v2-ready [data-motion="hero"]{animation:motionHeroIn 1.2s cubic-bezi
  });
 }catch(e){console.warn('Text scramble fallback',e)}})();
 </script>
+<style id="editorial-motion-polish-v1">
+/* Editorial motion polish: restrained image reveals, staggered copy, subtle parallax. */
+@media (prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root){animation:page-out .22s ease both}
+ ::view-transition-new(root){animation:page-in .42s cubic-bezier(.2,.7,.2,1) both}
+ @keyframes page-out{to{opacity:.88;filter:blur(2px)}}
+ @keyframes page-in{from{opacity:.7;filter:blur(3px)}to{opacity:1;filter:blur(0)}}
+ html.editorial-motion-ready .editorial-reveal{opacity:0;transform:translate3d(0,24px,0);filter:blur(3px);transition:opacity .75s cubic-bezier(.2,.7,.2,1),transform .85s cubic-bezier(.2,.7,.2,1),filter .75s ease;transition-delay:var(--editorial-delay,0ms)}
+ html.editorial-motion-ready .editorial-reveal.editorial-visible{opacity:1;transform:none;filter:none}
+ html.editorial-motion-ready .editorial-image{clip-path:inset(7% 5% 7% 5%);transform:scale(1.035);transition:clip-path 1.15s cubic-bezier(.2,.7,.2,1),transform 1.5s cubic-bezier(.2,.7,.2,1)}
+ html.editorial-motion-ready .editorial-image.editorial-visible{clip-path:inset(0);transform:scale(1)}
+ @media(hover:hover){.story:hover img,.work-grid article:hover img,.portfolio-card:hover img,.theme-gallery-grid figure:hover img,.brand-panel:hover img{transform:scale(1.035)}.story,.work-grid article,.portfolio-card,.theme-gallery-grid figure{transition:transform .55s cubic-bezier(.2,.7,.2,1)}.story:hover,.work-grid article:hover,.portfolio-card:hover,.theme-gallery-grid figure:hover{transform:translateY(-5px)}}
+}
+@media(prefers-reduced-motion:reduce){.editorial-reveal,.editorial-image{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;transition:none!important}}
+</style>
+<script id="editorial-motion-polish-v1">
+(()=>{try{
+ const root=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const path=location.pathname,isPixel=path.startsWith('/pixel-studios'),isNira=path.startsWith('/nira-editorial');
+ const imageSelectors=isPixel?['.hero-visual img','.hero img','.work-grid img','.portfolio-card img','main img']:isNira?['.hero-img img','.hero-image img','.story img','.theme-gallery-grid img','main img']:['.hero-art img','.story-image img','.brand-panel img','.tile img','.portfolio-card img','main img'];
+ const copySelectors=isPixel?['.hero-copy > *','.section-title','.manifesto','main .contact > *','.work-grid article']:isNira?['.hero > div:first-child > *','.section-head > *','.story','main .manifesto > *','.cross > *','.newsletter > *']:['.hero-copy > *','.section-head > *','.story','.brand-panel .panel-content > *','.quote blockquote','.model-call-copy > *','.newsletter > *'];
+ const unique=arr=>[...new Set(arr.flatMap(s=>[...document.querySelectorAll(s)]))].filter(el=>el&&!el.closest('[data-motion-ignore]'));
+ const images=unique(imageSelectors).filter(el=>el.tagName==='IMG');
+ const copies=unique(copySelectors).filter(el=>!el.matches('img,video'));
+ const io=('IntersectionObserver' in window)?new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('editorial-visible');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'}):null;
+ images.forEach((el,i)=>{el.classList.add('editorial-image');if(io)io.observe(el);else el.classList.add('editorial-visible');if(i===0&&el.closest('.hero,.hero-img,.hero-visual,.hero-art'))el.classList.add('editorial-visible')});
+ copies.forEach((el,i)=>{el.classList.add('editorial-reveal');el.style.setProperty('--editorial-delay',(i%4)*90+'ms');if(io)io.observe(el);else el.classList.add('editorial-visible')});
+ root.classList.add('editorial-motion-ready');
+ const parallax=images.filter(el=>el.closest('.hero,.hero-img,.hero-visual,.hero-art,.brand-panel'));
+ let queued=false;const update=()=>{const vh=innerHeight||800;parallax.forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom>-100&&r.top<vh+100){const offset=(r.top+r.height/2-vh/2)*-.025;el.style.translate='0 '+Math.max(-12,Math.min(12,offset))+'px'}});queued=false};
+ if(parallax.length){addEventListener('scroll',()=>{if(!queued){requestAnimationFrame(update);queued=true}},{passive:true});update()}
+ const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;const found=[...(node.matches?.('img')?[node]:[]),...node.querySelectorAll('img')];found.forEach(img=>{if(img.classList.contains('editorial-image'))return;img.classList.add('editorial-image');if(io)io.observe(img);else img.classList.add('editorial-visible')})})));
+ observer.observe(document.body,{childList:true,subtree:true});
+}catch(err){console.warn('Editorial motion fallback',err);document.querySelectorAll('.editorial-reveal,.editorial-image').forEach(el=>el.classList.add('editorial-visible'))}})();
+</script>
 </body></html>
