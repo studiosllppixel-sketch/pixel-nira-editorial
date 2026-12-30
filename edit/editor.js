@@ -135,6 +135,7 @@ async function loadCanvasDraft(){
   const saved=canvasPages[activePage];
   $('canvas').innerHTML=saved.html;$('canvas').style.background=saved.bg;$('canvas').style.height='';$('canvas').style.aspectRatio='';delete $('canvas').dataset.previewCropped;
   $('page-title').textContent=saved.title;rebindCanvas();
+  const canvasBadge=$('canvas-count-badge');if(canvasBadge)canvasBadge.textContent=String(canvasPages.length);
   if(document.querySelector('[data-panel="canvases"]')?.classList.contains('active'))renderCanvasList();
   toast('Saved canvas loaded for '+(pageKey==='home'?'Main homepage':pageKey==='pixel-studios'?'Pixel Studios':'Nira Editorial')+'.');
  }catch(error){if(loadId===canvasLoadRequest){console.warn('Canvas draft load failed',error);toast('Could not load saved canvas. Please check your sign-in and try again.');}}
@@ -423,6 +424,7 @@ function deleteCurrentCanvasPage(){
  toast('Canvas removed from draft. Save draft to keep the change.');
 }
 function renderCanvasList(){
+ const badge=$('canvas-count-badge');if(badge)badge.textContent=String(canvasPages.length);
  const box=$('side-panel');box.innerHTML='<div class="panel-head">Canvas pages · '+canvasPages.length+' total</div><p style="font-size:11px;line-height:1.5">Page: <strong id="canvas-owner-label"></strong>. Canvases here belong to this page only.</p><div id="canvas-list"></div><button id="new-canvas-panel">＋ New canvas</button><button id="duplicate-canvas-panel">Duplicate current</button><button id="delete-canvas-panel" style="color:#b4234d;border-color:#e4a4b4">Delete current canvas</button><p id="canvas-action-status" style="font-size:11px;line-height:1.5;color:var(--muted)"></p>';
  const list=$('canvas-list');
  canvasPages.forEach((p,i)=>{const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center';
