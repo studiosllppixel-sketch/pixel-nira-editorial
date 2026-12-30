@@ -566,7 +566,7 @@ function renderWebsiteEditor(){
 }
 function websiteStatus(message){const el=$('website-editor-status');if(el)el.textContent=message;const flow=$('website-workflow-status');if(flow)flow.textContent=message;}
 let websiteMediaAssets=[];
-async async function loadWebsiteMediaLibrary(){
+async function loadWebsiteMediaLibrary(){
  const list=$('website-media-items'),count=$('website-media-count');if(!list||!count)return;
  list.innerHTML='<p style="grid-column:1/-1;font-size:11px">Loading your Media Library…</p>';count.textContent='Loading images…';
  try{
