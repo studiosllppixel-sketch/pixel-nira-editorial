@@ -737,6 +737,8 @@ function attachWebsiteSelection(){
   const imageTarget=el.matches('img')?el:null;
   const selector=websiteSelector(imageTarget||el);$('website-edit-selector').value=selector;
   $('website-edit-text').value=(!el.matches('img,video,source,script,style,input,textarea,select')&&!el.querySelector('img,video,source'))?(el.innerText||el.textContent||'').trim():'';
+  const textTarget=!el.matches('img,video,source,script,style,input,textarea,select')&&!el.querySelector('img,video,source');
+  $('website-typography-controls').style.display=textTarget?'grid':'none';
   $('website-font-size').value=parseInt(getComputedStyle(el).fontSize)||24;
   $('website-font-weight').value=['300','400','500','600','700'].includes(getComputedStyle(el).fontWeight)?getComputedStyle(el).fontWeight:'';
   const family=getComputedStyle(el).fontFamily||'';$('website-font-family').value=family.includes('Georgia')?'Georgia,serif':family.includes('Arial')?'Arial,sans-serif':'';
@@ -765,11 +767,14 @@ function buildWebsiteFormEdit(selector){
   const img=target.querySelector('img');
   edit.selector=websiteSelector(img);
  }
- const fontSize=$('website-font-size')?.value;
- if(fontSize&&Number(fontSize)>0)edit.fontSize=Math.max(8,Math.min(160,Number(fontSize)));
- const fontWeight=$('website-font-weight')?.value;if(fontWeight)edit.fontWeight=fontWeight;
- const fontFamily=$('website-font-family')?.value;if(fontFamily)edit.fontFamily=fontFamily;
- const textAlign=$('website-text-align')?.value;if(textAlign)edit.textAlign=textAlign;
+ const isTextTarget=!!target&&!target.matches('img,video,source,script,style,input,textarea,select')&&!target.querySelector('img,video,source');
+ if(isTextTarget){
+  const fontSize=$('website-font-size')?.value;
+  if(fontSize&&Number(fontSize)>0)edit.fontSize=Math.max(8,Math.min(160,Number(fontSize)));
+  const fontWeight=$('website-font-weight')?.value;if(fontWeight)edit.fontWeight=fontWeight;
+  const fontFamily=$('website-font-family')?.value;if(fontFamily)edit.fontFamily=fontFamily;
+  const textAlign=$('website-text-align')?.value;if(textAlign)edit.textAlign=textAlign;
+ }
  if($('website-edit-color').value!==websiteInitialColor)edit.color=$('website-edit-color').value;
  if($('website-edit-bg').value!==websiteInitialBg)edit.background=$('website-edit-bg').value;
  return edit;
