@@ -294,10 +294,16 @@ function useMediaAsset(asset){
    toast('Select a website element before choosing an image.');
    return;
   }
+  // Resolve a selected card/section to its actual image before applying the replacement.
+  const imageTarget=selectedWebsiteElement.matches('img')?selectedWebsiteElement:selectedWebsiteElement.querySelector('img');
+  if(imageTarget){
+   selectedWebsiteElement=imageTarget;
+   $('website-edit-selector').value=websiteSelector(imageTarget);
+  }
   $('website-edit-image').value=url;
   const picker=$('website-media-picker');if(picker)picker.style.display='none';
   previewWebsiteFormLive();
-  websiteStatus('Image applied to the selected website element preview. Save draft to keep this change; publish only when ready.');
+  websiteStatus('Image applied to the selected photo in the preview. Save draft to keep this change; publish only when ready.');
   return;
  }
  const target=selected&&els[selected]&&els[selected].tagName?.toLowerCase()==='img'?els[selected]:$('photo');
@@ -560,7 +566,7 @@ function renderWebsiteEditor(){
 }
 function websiteStatus(message){const el=$('website-editor-status');if(el)el.textContent=message;const flow=$('website-workflow-status');if(flow)flow.textContent=message;}
 let websiteMediaAssets=[];
-async function loadWebsiteMediaLibrary(){
+async async function loadWebsiteMediaLibrary(){
  const list=$('website-media-items'),count=$('website-media-count');if(!list||!count)return;
  list.innerHTML='<p style="grid-column:1/-1;font-size:11px">Loading your Media Library…</p>';count.textContent='Loading images…';
  try{
