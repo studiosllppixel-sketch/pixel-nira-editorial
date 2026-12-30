@@ -199,9 +199,11 @@ function filterMediaAssets(){
   const meta=document.createElement('div');meta.style.cssText='padding:7px;font-size:10px;line-height:1.4;overflow-wrap:anywhere';
   const name=document.createElement('div');name.style.cssText='font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden';name.textContent=asset.original_filename||asset.object_key;
   const detail=document.createElement('div');detail.style.cssText='color:var(--muted);margin-top:3px';detail.textContent=(asset.brand||'')+' · '+Math.max(1,Math.round((asset.size_bytes||0)/1024))+' KB';
-  const use=document.createElement('button');use.type='button';use.className='btn';use.style.cssText='width:100%;border-radius:0;border-left:0;border-right:0;border-bottom:0;font-size:10px;padding:8px 3px';use.textContent='Use image';
+  const use=document.createElement('button');use.type='button';use.className='btn';use.style.cssText='width:100%;border-radius:0;border-left:0;border-right:0;border-bottom:0;font-size:10px;padding:8px 3px';use.textContent='Replace selected image';
   use.onclick=()=>useMediaAsset(asset);
-  meta.append(name,detail);
+  const insert=document.createElement('button');insert.type='button';insert.className='btn';insert.style.cssText='width:100%;border-radius:0;border-left:0;border-right:0;border-bottom:0;font-size:10px;padding:8px 3px;background:#f3eaf2';insert.textContent='＋ Add to current canvas';
+  insert.onclick=()=>insertMediaAssetIntoCanvas(asset);
+  meta.append(name,detail,use,insert);
   const move=document.createElement('select');move.className='btn';move.style.cssText='width:100%;font-size:10px;padding:7px 2px;border-radius:0;border-left:0;border-right:0';move.setAttribute('aria-label','Move image to another brand');
   [['pixel-studios','Move to Pixel Studios'],['nira-editorial','Move to Nira Editorial'],['shared','Move to Shared']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;move.appendChild(option)});
   move.value=asset.brand||'shared';move.onchange=async()=>{const next=move.value;if(next===(asset.brand||'shared'))return;const previous=asset.brand;move.disabled=true;try{const response=await fetch('/api/media/manage',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'move',pathname:asset.object_key,brand:next})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Could not move image');asset.brand=next;toast('Image moved to '+(next==='pixel-studios'?'Pixel Studios':next==='nira-editorial'?'Nira Editorial':'Shared')+'.');await renderMediaAssets();}catch(error){move.value=previous||'shared';toast(error.message||'Could not move image');}finally{move.disabled=false}};
@@ -283,6 +285,18 @@ function useMediaAssetInNewCanvas(asset){
  if(image){image.onload=()=>{if(image.naturalWidth>0){$('canvas-action-status').textContent='Image loaded in the new canvas. Save draft to keep it.';} };image.onerror=()=>{const message='The canvas was created, but the image could not load. Refresh the Media Library and try again.';$('canvas-action-status').textContent=message;toast(message);};if(image.complete&&image.naturalWidth===0){image.src=url+'&retry='+Date.now();}}
  $('canvas-action-status').textContent='New canvas created. Checking image…';
  toast('New canvas created. Loading selected image…');
+}
+function insertMediaAssetIntoCanvas(asset){
+ if(workView!=='canvas'){toast('Switch to Canvas design first, then add the image to the current canvas.');return;}
+ const url='/api/media/file?pathname='+encodeURIComponent(asset.object_key);
+ const img=document.createElement('img');
+ img.id='added-image-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+ img.src=url;img.alt=asset.alt_text||asset.original_filename||'Canvas image';
+ img.style.cssText='position:absolute;left:36%;top:24%;width:32%;height:42%;object-fit:contain;object-position:center;cursor:move;touch-action:none;z-index:4';
+ $('canvas').appendChild(img);els[img.id]=img;bindElement(img.id);selectEl(img.id);
+ img.onerror=()=>toast('Image could not be loaded. Refresh the Media Library and try again.');
+ img.onload=()=>{if(img.naturalWidth>0)toast('Image added to the current canvas. Drag, resize and layer it, then save draft.');};
+ saveActivePage();
 }
 function useMediaAsset(asset){
  const url='/api/media/file?pathname='+encodeURIComponent(asset.object_key);
@@ -409,10 +423,10 @@ function deleteCurrentCanvasPage(){
  toast('Canvas removed from draft. Save draft to keep the change.');
 }
 function renderCanvasList(){
- const box=$('side-panel');box.innerHTML='<div class="panel-head">Canvas pages</div><p style="font-size:11px;line-height:1.5">Page: <strong id="canvas-owner-label"></strong>. Canvases here belong to this page only.</p><div id="canvas-list"></div><button id="new-canvas-panel">＋ New canvas</button><button id="duplicate-canvas-panel">Duplicate current</button><button id="delete-canvas-panel" style="color:#b4234d;border-color:#e4a4b4">Delete current canvas</button><p id="canvas-action-status" style="font-size:11px;line-height:1.5;color:var(--muted)"></p>';
+ const box=$('side-panel');box.innerHTML='<div class="panel-head">Canvas pages · '+canvasPages.length+' total</div><p style="font-size:11px;line-height:1.5">Page: <strong id="canvas-owner-label"></strong>. Canvases here belong to this page only.</p><div id="canvas-list"></div><button id="new-canvas-panel">＋ New canvas</button><button id="duplicate-canvas-panel">Duplicate current</button><button id="delete-canvas-panel" style="color:#b4234d;border-color:#e4a4b4">Delete current canvas</button><p id="canvas-action-status" style="font-size:11px;line-height:1.5;color:var(--muted)"></p>';
  const list=$('canvas-list');
  canvasPages.forEach((p,i)=>{const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center';
- const b=document.createElement('button');b.dataset.canvasPage='';b.textContent=(i===activePage?'● ':'▧ ')+(i+1)+'. '+p.title;b.style.margin='3px 0';b.onclick=()=>activatePage(i);if(i===activePage)b.classList.add('active');row.appendChild(b);
+ const b=document.createElement('button');b.dataset.canvasPage='';b.textContent=(i===activePage?'● ACTIVE · ':'▧ ')+(i+1)+' / '+canvasPages.length+' · '+p.title;b.style.margin='3px 0';b.onclick=()=>activatePage(i);if(i===activePage)b.classList.add('active');row.appendChild(b);
  const up=document.createElement('button');up.type='button';up.textContent='↑';up.title='Move canvas up';up.style.cssText='width:30px;padding:7px;text-align:center';up.disabled=i===0;up.onclick=()=>reorderCanvasPage(i,-1);row.appendChild(up);
  const down=document.createElement('button');down.type='button';down.textContent='↓';down.title='Move canvas down';down.style.cssText='width:30px;padding:7px;text-align:center';down.disabled=i===canvasPages.length-1;down.onclick=()=>reorderCanvasPage(i,1);row.appendChild(down);list.appendChild(row)});
  $('canvas-owner-label').textContent=({home:'Main homepage', 'pixel-studios':'Pixel Studios', 'nira-editorial':'Nira Editorial'})[pageKeyForPath($('preview-page')?.value||'/')]||'Main homepage';
