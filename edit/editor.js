@@ -741,8 +741,14 @@ function attachWebsiteSelection(){
  const doc=$('website-preview-frame').contentDocument;if(!doc||doc.documentElement.dataset.editorBound==='1')return;
  doc.documentElement.dataset.editorBound='1';
  attachWebsiteImageDrag(doc);
- doc.addEventListener('click',ev=>{
-  const el=ev.target.closest('h1,h2,h3,h4,h5,h6,p,span,a,button,img,section,header,footer,article,figure,div,li,ul,ol,nav,main,aside,picture,video');
+ const findSelectable=ev=>{
+  const path=typeof ev.composedPath==='function'?ev.composedPath():[];
+  const raw=path.find(node=>node&&node.nodeType===1)||((ev.target&&ev.target.nodeType===1)?ev.target:ev.target?.parentElement);
+  const start=raw&&raw.closest?raw:raw?.parentElement;
+  return start?.closest('h1,h2,h3,h4,h5,h6,p,span,a,button,img,section,header,footer,article,figure,div,li,ul,ol,nav,main,aside,picture,video')||null;
+ };
+ const selectFromPreview=ev=>{
+  const el=findSelectable(ev);
   if(!el||el===doc.body||el===doc.documentElement||el.matches('script,style,svg,source'))return;
   ev.preventDefault();ev.stopPropagation();
   if(selectedWebsiteElement)restoreWebsiteHighlight(selectedWebsiteElement);
@@ -777,7 +783,10 @@ function attachWebsiteSelection(){
   if(bg&&bg.length>=3&&Number(bg[3]||1)>0)$('website-edit-bg').value='#'+bg.slice(0,3).map(v=>Number(v).toString(16).padStart(2,'0')).join('');
   websiteInitialColor=$('website-edit-color').value;websiteInitialBg=$('website-edit-bg').value;
   const summary=$('website-selection-summary');if(summary)summary.textContent='Selected: '+(el.matches('img')?'Photo':el.matches('h1,h2,h3,h4,h5,h6')?'Heading':el.matches('button,a')?'Button':'Text or section')+'. Edit below.';websiteStatus('Selected item. Changes appear in the preview immediately.');
- },true);
+ };
+ // Pointer selection is more reliable in embedded/mobile browsers; click remains a fallback.
+ doc.addEventListener('pointerup',selectFromPreview,true);
+ doc.addEventListener('click',selectFromPreview,true);
 }
 function buildWebsiteFormEdit(selector){
  const edit={selector,text:$('website-edit-text').value,image:$('website-edit-image').value.trim(),imageWidth:$('website-image-width').value,imageHeight:$('website-image-height').value,imageFit:$('website-image-fit').value,imagePosition:$('website-image-x').value+'% '+$('website-image-y').value+'%'};
