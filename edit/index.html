@@ -453,39 +453,6 @@ body.canvas-studio-mode #canvas-actions-drawer .toolbar-label{color:#bca8e9}
 }catch(e){console.warn('Approved Canvas Studio layout fallback',e)}})();
 </script>
 
-<style id="common-editor-cleanup">
-/* One shared page editor: page choice first, same workspace and controls for every route. */
-body.website-mode .studio-rail{display:none!important}
-body.website-mode .top-actions{display:none!important}
-body.website-mode .workhead .devicebar:first-of-type{display:none!important}
-body.website-mode #website-preview-controls{display:flex!important;gap:10px!important;align-items:center!important}
-.common-page-switcher{display:flex;align-items:center;gap:7px;flex:1 1 100%;flex-wrap:wrap}
-.common-page-switcher button{min-height:42px;padding:10px 16px;border:1px solid #494154;border-radius:9px;background:#211e29;color:#e8e1f1;font:600 12px 'DM Sans',sans-serif;cursor:pointer}
-.common-page-switcher button.active{background:#b89cff;color:#17131f;border-color:#b89cff}
-.common-page-switcher select{display:none!important}
-body.website-mode #website-preview-controls>label:not(.common-page-switcher label){display:none!important}
-body.website-mode #website-preview-controls #show-section{display:none!important}
-body.website-mode #website-workflow-guide{display:none!important}
-body.website-mode #website-preview-controls #website-workflow-status{flex-basis:100%!important;margin:0!important}
-body.website-mode #website-preview-controls #website-save-draft-toolbar,
-body.website-mode #website-preview-controls #website-publish-toolbar{min-height:42px;padding:10px 16px}
-body.website-mode #website-preview-wrap{height:calc(100vh - 190px)!important;min-height:420px}
-@media(max-width:700px){
- .common-page-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
- .common-page-switcher button{padding:9px 5px;min-height:44px;font-size:10px;line-height:1.25}
- body.website-mode #website-preview-controls{gap:8px!important}
- body.website-mode #website-preview-controls #website-save-draft-toolbar,
- body.website-mode #website-preview-controls #website-publish-toolbar{flex:1 1 calc(50% - 8px);font-size:11px}
- body.website-mode #website-preview-wrap{height:calc(100vh - 225px)!important;min-height:350px}
-}
-</style>
-<script id="common-editor-page-switcher">
-(()=>{const select=document.getElementById('preview-page');if(!select)return;
- const buttons=[...document.querySelectorAll('[data-common-page]')];
- const sync=()=>buttons.forEach(b=>{const active=b.dataset.commonPage===select.value;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
- buttons.forEach(b=>b.addEventListener('click',()=>{if(select.value===b.dataset.commonPage)return;select.value=b.dataset.commonPage;select.dispatchEvent(new Event('change',{bubbles:true}));sync()}));
- select.addEventListener('change',sync);sync();
-})();
-</script>
+
 
 </body></html>
