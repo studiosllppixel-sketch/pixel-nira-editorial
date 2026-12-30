@@ -455,4 +455,59 @@ body.canvas-studio-mode #canvas-actions-drawer .toolbar-label{color:#bca8e9}
 
 
 
+
+<style id="studio-editor-v2">
+/* Studio Editor 2.0 — visual workspace polish; existing controls and IDs remain intact. */
+:root{--studio-accent:#b89cff;--studio-ink:#f3eff8;--studio-muted:#aaa3b5;--studio-panel:#191720;--studio-border:#393342}
+body.website-mode{background:#101015!important}
+body.website-mode .top{position:sticky;top:0;z-index:50;min-height:64px;padding:10px 22px;box-shadow:0 8px 24px #0002}
+body.website-mode .brand{font-size:21px;letter-spacing:.025em}
+body.website-mode .status{font-size:10px;letter-spacing:.13em}
+body.website-mode .workspace{padding:18px 22px!important}
+body.website-mode .workhead{margin:0 0 14px;padding:0 2px}
+body.website-mode .workhead h1{font:500 27px 'Playfair Display',Georgia,serif;letter-spacing:-.025em;color:#f5f0fa}
+body.website-mode .workhead p{color:#a9a2b1;font-size:12px}
+body.website-mode #website-preview-controls{background:#191720;border:1px solid #393342;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #0002}
+body.website-mode .common-page-switcher{display:flex;align-items:center;gap:5px;padding:4px;background:#111015;border:1px solid #393342;border-radius:11px}
+body.website-mode .common-page-switcher button{min-height:38px;padding:9px 15px;border:1px solid transparent;border-radius:8px;background:transparent;color:#c9c2d3;font:600 11px 'DM Sans',sans-serif;letter-spacing:.015em;cursor:pointer}
+body.website-mode .common-page-switcher button:hover{background:#292432;color:#fff}
+body.website-mode .common-page-switcher button.active{background:#b89cff;color:#17131f;box-shadow:0 3px 12px #b89cff30}
+body.website-mode .common-page-select{display:none}
+body.website-mode #website-preview-controls>label{color:#c9c2d3!important;display:flex;align-items:center;gap:7px}
+body.website-mode #website-preview-controls select{background:#211e29;color:#f2eff7;border:1px solid #494154;border-radius:8px;padding:9px 11px;min-height:38px}
+body.website-mode #website-preview-controls .btn{min-height:38px;border-radius:8px;font-size:11px}
+body.website-mode #website-save-draft-toolbar{background:#282432!important;color:#eee7fb!important;border:1px solid #50465f!important}
+body.website-mode #website-publish-toolbar{background:#b89cff!important;color:#17131f!important;border:1px solid #b89cff!important}
+body.website-mode #website-workflow-guide{color:#aaa3b5!important}
+body.website-mode #website-workflow-status{color:#d1c5e9!important;border-top:1px solid #393342;padding-top:9px;margin-top:2px}
+body.website-mode #website-preview-wrap{background:#25232b;border:1px solid #393342;border-radius:14px;padding:14px;box-shadow:0 18px 50px #0003}
+body.website-mode #website-preview-frame{border-radius:9px;box-shadow:0 8px 30px #0003}
+body.website-mode.element-selected .sidebar{background:#191720!important;border-color:#393342!important;box-shadow:0 12px 40px #0003}
+body.website-mode.element-selected .side-panel{color:#f2eff7}
+body.website-mode.element-selected .side-panel input,body.website-mode.element-selected .side-panel select,body.website-mode.element-selected .side-panel textarea{background:#211e29!important;color:#f2eff7!important;border:1px solid #494154!important;border-radius:8px}
+@media(max-width:850px){
+ body.website-mode .workspace{padding:12px!important}
+ body.website-mode #website-preview-controls{padding:10px;gap:8px}
+ body.website-mode .common-page-switcher{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.website-mode .common-page-switcher button{padding:8px 5px;font-size:10px}
+ body.website-mode #website-preview-wrap{padding:7px}
+ body.website-mode.element-selected .sidebar{box-shadow:0 -8px 30px #0002}
+}
+@media(max-width:520px){
+ body.website-mode .common-page-switcher button{font-size:9px;min-height:42px}
+ body.website-mode #website-preview-controls>label{width:100%;justify-content:space-between}
+ body.website-mode #website-preview-controls>label select{max-width:68%}
+ body.website-mode #website-preview-controls .btn{flex:1}
+ body.website-mode #website-workflow-status{font-size:10px}
+}
+</style>
+<script id="studio-editor-v2-page-switcher">
+(()=>{const select=document.getElementById('preview-page');if(!select)return;
+ const buttons=[...document.querySelectorAll('[data-common-page]')];
+ const sync=()=>buttons.forEach(button=>{const active=button.dataset.commonPage===select.value;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+ buttons.forEach(button=>button.addEventListener('click',()=>{if(select.value===button.dataset.commonPage){sync();return;}select.value=button.dataset.commonPage;select.dispatchEvent(new Event('change',{bubbles:true}));sync();}));
+ select.addEventListener('change',sync);sync();
+})();
+</script>
+
 </body></html>
