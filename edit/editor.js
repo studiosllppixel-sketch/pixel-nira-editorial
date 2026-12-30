@@ -756,7 +756,7 @@ function attachWebsiteSelection(){
   $('website-typography-controls').style.display=textTarget?'grid':'none';
   const activeDevice=window.__websiteEditorDeviceState?.get?.()||'desktop';
   const savedLayout=(websiteEdits.find(e=>e.selector===selector)?.responsive||{})[activeDevice]||{};
-  $('website-layout-width').value=savedLayout.width??(parseFloat(getComputedStyle(el).width)/Math.max(1,parseFloat(getComputedStyle(el).width)/100)||'');
+  $('website-layout-width').value=savedLayout.width??'';
   $('website-layout-font-size').value=savedLayout.fontSize??(parseInt(getComputedStyle(el).fontSize)||24);
   $('website-layout-margin-top').value=savedLayout.marginTop??(parseInt(getComputedStyle(el).marginTop)||0);
   $('website-layout-margin-bottom').value=savedLayout.marginBottom??(parseInt(getComputedStyle(el).marginBottom)||0);
